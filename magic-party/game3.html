@@ -1,0 +1,1051 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>The very last magic war — 第 3 關：同心解密</title>
+  <!-- 載入 Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- 載入歐式襯線字體 Cinzel 與繁體中文思源宋體 Noto Serif TC -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;900&family=Noto+Serif+TC:wght@400;600;700;900&display=swap" rel="stylesheet" />
+
+  <style>
+    /* =========================================================
+       復古活點地圖羊皮紙 × 古銅金 × 深胡桃木墨色（零霓虹）
+       ========================================================= */
+    :root {
+      --parchment-bg: #f4ebd0;
+      --parchment-card: #fbf5e4;
+      --bronze: #b8860b;
+      --bronze-dark: #8b6914;
+      --ink: #2c1e16;
+      --ink-muted: #5c4532;
+      --team-a: #9e2a2b;
+      --team-b: #1d5b4c;
+    }
+
+    body {
+      font-family: 'Noto Serif TC', Georgia, serif;
+      color: var(--ink);
+      background-color: var(--parchment-bg);
+      background-image:
+        radial-gradient(circle at 12% 10%, rgba(255, 252, 240, 0.88) 0%, transparent 45%),
+        radial-gradient(circle at 88% 90%, rgba(184, 134, 11, 0.16) 0%, transparent 50%),
+        radial-gradient(circle at 50% 50%, rgba(244, 235, 208, 0.72) 0%, rgba(227, 211, 174, 0.88) 100%),
+        repeating-linear-gradient(
+          0deg,
+          rgba(139, 105, 20, 0.025) 0px,
+          rgba(139, 105, 20, 0.025) 1px,
+          transparent 1px,
+          transparent 4px
+        );
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    .font-display {
+      font-family: 'Cinzel', 'Noto Serif TC', serif;
+    }
+
+    .parchment-panel {
+      background: linear-gradient(155deg, rgba(252, 247, 232, 0.97) 0%, rgba(240, 227, 196, 0.98) 100%);
+      border: 1.5px solid var(--bronze);
+      box-shadow:
+        0 10px 26px rgba(44, 30, 22, 0.13),
+        inset 0 0 30px rgba(139, 105, 20, 0.12);
+    }
+
+    .parchment-inset {
+      background: rgba(255, 252, 242, 0.92);
+      border: 1px solid rgba(184, 134, 11, 0.55);
+      box-shadow: inset 0 2px 6px rgba(44, 30, 22, 0.07);
+    }
+
+    .btn-bronze {
+      background: linear-gradient(180deg, #cfa135 0%, #9b7318 100%);
+      color: #fffbf0;
+      border: 1px solid #6f500e;
+      box-shadow: 0 3px 10px rgba(44, 30, 22, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.3);
+      transition: all 0.16s ease;
+    }
+    .btn-bronze:hover:not(:disabled) { filter: brightness(1.06); transform: translateY(-1px); }
+    .btn-bronze:disabled { opacity: 0.55; cursor: not-allowed; }
+
+    .btn-team-a {
+      background: linear-gradient(180deg, #b23a3b 0%, #9e2a2b 100%);
+      color: #fbf5e6;
+      border: 1px solid #5a1112;
+      box-shadow: 0 4px 12px rgba(44, 30, 22, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+      transition: all 0.16s ease;
+    }
+    .btn-team-a:hover:not(:disabled) { filter: brightness(1.08); transform: translateY(-1px); }
+
+    .btn-team-b {
+      background: linear-gradient(180deg, #2d6647 0%, #1d5b4c 100%);
+      color: #f2f7f4;
+      border: 1px solid #122a1d;
+      box-shadow: 0 4px 12px rgba(44, 30, 22, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+      transition: all 0.16s ease;
+    }
+    .btn-team-b:hover:not(:disabled) { filter: brightness(1.08); transform: translateY(-1px); }
+
+    .answer-gold-frame {
+      background: linear-gradient(135deg, #fffaf0 0%, #f1e0b0 50%, #fbf3dc 100%);
+      border: 3px solid #b8860b;
+      box-shadow: 0 8px 24px rgba(184, 134, 11, 0.28), inset 0 0 16px rgba(184, 134, 11, 0.16);
+    }
+
+    @keyframes modalPop {
+      0% { transform: scale(0.95) translateY(8px); opacity: 0; }
+      100% { transform: scale(1) translateY(0); opacity: 1; }
+    }
+    .modal-anim { animation: modalPop 0.26s ease-out forwards; }
+  </style>
+</head>
+<body class="antialiased selection:bg-amber-900/20">
+
+  <!-- 頂部訊息提示（取代原生 alert） -->
+  <div id="toast-box" class="fixed top-4 left-1/2 -translate-x-1/2 z-[100] flex flex-col gap-2 items-center pointer-events-none w-11/12 max-w-md"></div>
+
+  <!-- ========================================================= -->
+  <!-- 畫面 1：密碼分流登入閘門（無密碼提示、無快速測試通道）        -->
+  <!-- ========================================================= -->
+  <div id="screen-auth" class="min-h-screen hidden flex items-center justify-center p-4">
+    <div class="parchment-panel rounded-3xl p-6 sm:p-10 w-full max-w-md space-y-6 modal-anim text-center">
+      <div class="space-y-2">
+        <div class="text-5xl">🔐</div>
+        <p class="font-display text-xs tracking-[0.26em] uppercase text-[#8b6914] font-bold">
+          ✦ The very last magic war ✦
+        </p>
+        <h1 class="text-2xl sm:text-3xl font-black text-[#2c1e16]">
+          第 3 關：同心解密
+        </h1>
+        <p class="text-sm text-[#5c4532]">
+          請輸入現場通關密語與暱稱<br />
+          <span class="text-xs text-[#8b6914]">（若已從 index.html 登入將自動略過此頁）</span>
+        </p>
+      </div>
+
+      <div class="space-y-3 text-left">
+        <div>
+          <label for="auth-password-input" class="block text-xs font-black tracking-wider text-[#5c4532] mb-1">
+            通關密語（Passcode）
+          </label>
+          <input
+            id="auth-password-input"
+            type="password"
+            autocomplete="off"
+            placeholder="請輸入通關密語…"
+            class="w-full px-4 py-3 rounded-xl parchment-inset text-center text-lg font-black tracking-[0.2em] text-[#2c1e16] focus:outline-none focus:ring-2 focus:ring-[#b8860b]"
+          />
+        </div>
+        <div>
+          <label for="auth-nickname-input" class="block text-xs font-black tracking-wider text-[#5c4532] mb-1">
+            您的暱稱（選手端使用）
+          </label>
+          <input
+            id="auth-nickname-input"
+            type="text"
+            maxlength="16"
+            placeholder="請輸入暱稱…"
+            class="w-full px-4 py-2.5 rounded-xl parchment-inset text-center text-sm font-bold text-[#2c1e16] focus:outline-none focus:ring-2 focus:ring-[#b8860b]"
+          />
+        </div>
+        <p id="auth-error-msg" class="hidden text-xs font-bold text-[#9e2a2b] text-center">
+          密語不正確，請再試一次！
+        </p>
+      </div>
+
+      <button id="btn-auth-submit" type="button" class="w-full btn-bronze rounded-2xl py-3.5 text-base font-black tracking-wider cursor-pointer">
+        進入同心解密 →
+      </button>
+
+      <div class="pt-1">
+        <a href="index.html" class="text-xs font-bold text-[#8b6914] hover:underline">
+          ← 返回九宮格主控台
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- 畫面 2：主遊戲畫面                                         -->
+  <!-- ========================================================= -->
+  <div id="screen-game" class="hidden max-w-5xl mx-auto px-3.5 sm:px-6 py-4 sm:py-6 space-y-4">
+
+    <!-- 頁首：標題、視角切換 -->
+    <header class="parchment-panel rounded-3xl p-4 sm:p-5 space-y-4 text-center">
+      <div class="space-y-1">
+        <p class="font-display text-xs tracking-[0.26em] uppercase text-[#8b6914] font-bold">
+          ✦ The very last magic war ✦
+        </p>
+        <h1 class="text-2xl sm:text-3xl font-black text-[#2c1e16]">
+          🔐 第 3 關：同心解密
+        </h1>
+        <p class="text-xs sm:text-sm text-[#5c4532] font-semibold">
+          三回合團體賽（三戰兩勝制）｜每回合隨機洗牌分配不重複線索圖（pX_1 ～ pX_5）
+        </p>
+      </div>
+
+      <!-- 頂部視角切換列（主持人可見） -->
+      <div id="role-switcher-bar" class="pt-3 border-t border-[#b8860b]/35 flex flex-wrap items-center justify-center gap-2">
+        <div class="inline-flex flex-wrap rounded-xl border border-[#b8860b] bg-[#e9dcb8] p-1 gap-1">
+          <button type="button" id="sw-btn-host" onclick="switchView('host')" class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-black transition cursor-pointer">
+            👑 主持人視角
+          </button>
+          <button type="button" id="sw-btn-tv" onclick="switchView('tv')" class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-black transition cursor-pointer">
+            📺 大螢幕旁觀
+          </button>
+          <button type="button" id="sw-btn-player" onclick="switchView('player')" class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-black transition cursor-pointer">
+            📱 玩家手機
+          </button>
+        </div>
+        <a href="index.html" class="px-3.5 py-2 rounded-xl border border-[#b8860b]/70 bg-[#faf3e0] hover:bg-[#eadcb8] text-[#2c1e16] text-xs font-bold">
+          ← 返回主控台
+        </a>
+        <button type="button" onclick="logoutGame3()" class="px-3 py-2 rounded-xl border border-[#9e2a2b]/45 bg-[#f8e5e5] hover:bg-[#f1d1d1] text-[#9e2a2b] text-xs font-bold cursor-pointer">
+          登出
+        </button>
+      </div>
+    </header>
+
+    <!-- 計分板：赤獅隊（A 隊） / 回合 X / 3 / 銀蛇隊（B 隊） -->
+    <section class="grid grid-cols-3 gap-2.5 sm:gap-4 items-center">
+      <div class="rounded-2xl border-2 border-[#9e2a2b]/60 bg-[#f9ecec] p-3 sm:p-4 text-center shadow-md">
+        <div class="text-xs sm:text-sm font-black text-[#9e2a2b]">🦁 赤獅隊（A 隊）</div>
+        <div id="score-a" class="font-display text-3xl sm:text-5xl font-black text-[#9e2a2b] leading-tight">0</div>
+        <div class="text-[11px] font-bold text-[#9e2a2b]/80">勝場（先 2 勝）</div>
+      </div>
+
+      <div class="rounded-2xl border-2 border-[#b8860b] bg-[#2c1e16] text-[#f4ebd0] p-3 sm:p-4 text-center shadow-md">
+        <div class="text-[11px] sm:text-xs font-bold tracking-widest text-[#e5c158] uppercase">Round</div>
+        <div class="font-display text-2xl sm:text-4xl font-black leading-tight">
+          <span id="round-num">1</span> <span class="text-base sm:text-xl text-[#d6b668]">/ 3</span>
+        </div>
+        <div class="text-[11px] font-bold text-[#e6d6aa]">團體賽</div>
+      </div>
+
+      <div class="rounded-2xl border-2 border-[#1d5b4c]/60 bg-[#e9f2ed] p-3 sm:p-4 text-center shadow-md">
+        <div class="text-xs sm:text-sm font-black text-[#1d5b4c]">🐍 銀蛇隊（B 隊）</div>
+        <div id="score-b" class="font-display text-3xl sm:text-5xl font-black text-[#1d5b4c] leading-tight">0</div>
+        <div class="text-[11px] font-bold text-[#1d5b4c]/80">勝場（先 2 勝）</div>
+      </div>
+    </section>
+
+    <!-- 主持人專屬控場區 -->
+    <section id="host-panel" class="parchment-panel rounded-3xl p-4 sm:p-6 space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[#b8860b]/35 pb-2.5">
+        <h2 class="text-lg sm:text-xl font-black text-[#2c1e16]">🎙️ 主持人控場區</h2>
+        <span class="px-2.5 py-0.5 rounded-full bg-[#eadcb8] border border-[#b8860b] text-xs font-bold text-[#5c4532]">
+          只有主持人看得到標準答案與洗牌分配表
+        </span>
+      </div>
+
+      <!-- 當前回合標準答案與圖檔對應說明 -->
+      <div class="rounded-2xl border-2 border-[#b8860b] bg-[#f8eed0] p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <div class="text-xs font-black text-[#8b6914] tracking-wider">
+            🔒 第 <span id="host-round-label">1</span> 回合標準答案（選手與大螢幕隱藏）
+          </div>
+          <div id="host-answer-text" class="font-display text-3xl sm:text-4xl font-black text-[#9e2a2b] tracking-widest mt-0.5">
+            LUMOS
+          </div>
+        </div>
+        <div class="text-xs sm:text-sm font-bold text-[#5c4532] bg-[#fbf5e4] border border-[#b8860b]/50 rounded-xl px-3.5 py-2.5">
+          圖檔對應：<code class="text-[#2c1e16] font-black">images/p<span id="host-img-idx-1">1</span>_1.png</code> ～ <code class="text-[#2c1e16] font-black">p<span id="host-img-idx-2">1</span>_5.png</code><br />
+          <span class="text-[#9e2a2b]">※ 每回合洗牌分配，拿圖片 1（_1）者輸入答案</span>
+        </div>
+      </div>
+
+      <!-- 即時 A/B 兩隊隨機洗牌線索分配表 -->
+      <div class="space-y-2">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h3 class="text-sm font-black text-[#2c1e16]">🃏 本回合線索圖隨機分配表（不重複）</h3>
+          <button type="button" onclick="reshuffleClueAssignments()" class="px-3 py-1.5 rounded-xl btn-bronze text-xs font-black cursor-pointer">
+            🎲 重新洗牌分配
+          </button>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div class="rounded-2xl border border-[#9e2a2b]/45 bg-[#f9ecec]/75 p-3 space-y-2">
+            <div class="text-xs font-black text-[#9e2a2b] border-b border-[#9e2a2b]/25 pb-1">
+              🦁 赤獅隊（A 隊）分配
+            </div>
+            <div id="host-assign-list-a" class="flex flex-col gap-1.5 text-xs font-bold"></div>
+          </div>
+          <div class="rounded-2xl border border-[#1d5b4c]/45 bg-[#e9f2ed]/75 p-3 space-y-2">
+            <div class="text-xs font-black text-[#1d5b4c] border-b border-[#1d5b4c]/25 pb-1">
+              🐍 銀蛇隊（B 隊）分配
+            </div>
+            <div id="host-assign-list-b" class="flex flex-col gap-1.5 text-xs font-bold"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 核心控場按鈕 -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+        <div class="parchment-inset rounded-2xl p-3 space-y-2">
+          <div class="text-xs font-black text-[#8b6914]">回合與揭曉控制</div>
+          <div class="flex flex-col gap-2">
+            <button id="btn-reveal-answer" type="button" onclick="revealAnswer()" class="w-full py-2.5 px-3 rounded-xl btn-bronze text-xs sm:text-sm font-black cursor-pointer">
+              👁 顯示本回合答案
+            </button>
+            <button type="button" onclick="nextRound()" class="w-full py-2 px-3 rounded-xl border border-[#b8860b] bg-[#faf3e0] hover:bg-[#eadcb8] text-[#2c1e16] text-xs sm:text-sm font-bold cursor-pointer">
+              ➡️ 進入下一回合
+            </button>
+          </div>
+        </div>
+
+        <div class="parchment-inset rounded-2xl p-3 space-y-2">
+          <div class="text-xs font-black text-[#8b6914]">快速模擬測試</div>
+          <div class="grid grid-cols-2 gap-1.5">
+            <button type="button" onclick="simulateSubmit('A', true)" class="py-2 rounded-xl border border-[#9e2a2b]/45 bg-[#f9ecec] hover:bg-[#f1d5d5] text-[#9e2a2b] text-xs font-bold cursor-pointer">模擬 A 答對</button>
+            <button type="button" onclick="simulateSubmit('B', true)" class="py-2 rounded-xl border border-[#1d5b4c]/45 bg-[#e9f2ed] hover:bg-[#d2e8dc] text-[#1d5b4c] text-xs font-bold cursor-pointer">模擬 B 答對</button>
+            <button type="button" onclick="simulateSubmit('A', false)" class="py-2 rounded-xl border border-[#9e2a2b]/35 bg-[#fbf5e4] hover:bg-[#eadcb8] text-[#5c4532] text-xs font-bold cursor-pointer">模擬 A 答錯</button>
+            <button type="button" onclick="simulateSubmit('B', false)" class="py-2 rounded-xl border border-[#1d5b4c]/35 bg-[#fbf5e4] hover:bg-[#eadcb8] text-[#5c4532] text-xs font-bold cursor-pointer">模擬 B 答錯</button>
+          </div>
+        </div>
+
+        <div class="parchment-inset rounded-2xl p-3 space-y-2">
+          <div class="text-xs font-black text-[#8b6914]">手動判定與重置</div>
+          <div class="grid grid-cols-2 gap-1.5">
+            <button type="button" onclick="awardRound('A')" class="py-2 rounded-xl btn-team-a text-xs font-black cursor-pointer">判 A 隊勝</button>
+            <button type="button" onclick="awardRound('B')" class="py-2 rounded-xl btn-team-b text-xs font-black cursor-pointer">判 B 隊勝</button>
+          </div>
+          <button type="button" onclick="resetGame()" class="w-full py-2 rounded-xl border border-[#9e2a2b]/50 bg-[#f8e5e5] hover:bg-[#f1cfcf] text-[#9e2a2b] text-xs font-bold cursor-pointer">
+            🔄 重置關卡
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 兩隊作答進度卡（大螢幕旁觀與主持人皆可見） -->
+    <section id="status-card" class="parchment-panel rounded-3xl p-4 sm:p-6 space-y-4">
+      <div class="text-center">
+        <h2 class="text-lg sm:text-xl font-black text-[#2c1e16]">兩隊作答進度</h2>
+        <p class="text-xs text-[#5c4532] font-semibold">兩隊都送出後，主持人即可揭曉正解；比較快答對的隊伍獲勝！</p>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+        <div class="rounded-2xl border-2 border-[#9e2a2b]/55 bg-[#fbf5e4] p-4 sm:p-5 text-center space-y-1.5 shadow-sm">
+          <div class="text-sm font-black text-[#9e2a2b]">🦁 赤獅隊（A 隊）</div>
+          <div id="sub-status-a" class="text-xl sm:text-2xl font-black text-[#2c1e16]">解謎中…</div>
+          <div id="sub-detail-a" class="text-xs font-bold text-[#5c4532] min-h-[1rem]"></div>
+        </div>
+
+        <div class="rounded-2xl border-2 border-[#1d5b4c]/55 bg-[#fbf5e4] p-4 sm:p-5 text-center space-y-1.5 shadow-sm">
+          <div class="text-sm font-black text-[#1d5b4c]">🐍 銀蛇隊（B 隊）</div>
+          <div id="sub-status-b" class="text-xl sm:text-2xl font-black text-[#2c1e16]">解謎中…</div>
+          <div id="sub-detail-b" class="text-xs font-bold text-[#5c4532] min-h-[1rem]"></div>
+        </div>
+      </div>
+
+      <!-- 金框答案揭曉橫幅 -->
+      <div id="reveal-banner" class="hidden answer-gold-frame rounded-3xl p-5 sm:p-7 text-center space-y-2 modal-anim">
+        <div class="font-display text-xs tracking-[0.26em] uppercase font-bold text-[#8b6914]">
+          ✨ Answer Revealed ✨
+        </div>
+        <div id="reveal-answer-text" class="font-display text-4xl sm:text-5xl font-black text-[#2c1e16] tracking-[0.18em]">
+          LUMOS
+        </div>
+        <div id="round-winner-text" class="text-base sm:text-lg font-black text-[#9e2a2b] pt-1"></div>
+      </div>
+    </section>
+
+    <!-- 玩家手機視角 -->
+    <section id="player-panel" class="hidden parchment-panel rounded-3xl p-4 sm:p-6 space-y-4">
+      <!-- 主持人專屬：玩家視角模擬切換列 -->
+      <div id="host-sim-bar" class="hidden parchment-inset rounded-2xl p-2.5 space-y-2 text-xs font-bold">
+        <div class="flex flex-wrap items-center justify-center gap-1.5">
+          <span class="text-[#8b6914] mr-1">模擬隊伍：</span>
+          <button type="button" onclick="setSimTeam('A')" id="sim-team-a" class="px-2.5 py-1 rounded-lg border border-[#9e2a2b]/60 cursor-pointer">🦁 A 隊</button>
+          <button type="button" onclick="setSimTeam('B')" id="sim-team-b" class="px-2.5 py-1 rounded-lg border border-[#1d5b4c]/60 cursor-pointer">🐍 B 隊</button>
+        </div>
+        <div class="flex flex-wrap items-center justify-center gap-1.5">
+          <span class="text-[#8b6914] mr-1">切換隊員：</span>
+          <div id="sim-member-pills" class="flex flex-wrap justify-center gap-1"></div>
+        </div>
+      </div>
+
+      <!-- 玩家身分與線索編號 -->
+      <div class="flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm font-bold">
+        <span id="player-identity" class="px-3 py-1 rounded-full border border-[#9e2a2b]/50 bg-[#f9ecec] text-[#9e2a2b]">
+          🦁 赤獅隊（A 隊） —
+        </span>
+        <span id="player-clue-badge" class="px-3 py-1 rounded-full border border-[#b8860b] bg-[#eadcb8] text-[#2c1e16]">
+          線索編號：圖片 —
+        </span>
+      </div>
+
+      <!-- 專屬線索圖框 -->
+      <div class="parchment-inset rounded-2xl p-4 sm:p-6 min-h-[220px] flex flex-col items-center justify-center text-center">
+        <img
+          id="clue-img"
+          src=""
+          alt="專屬線索圖"
+          class="hidden w-auto max-h-[320px] max-w-full object-contain rounded-xl shadow-md"
+          onerror="showClueFallback()"
+          onload="showClueImage()"
+        />
+        <div id="clue-fallback" class="w-full py-10 px-4 border-2 border-dashed border-[#b8860b]/70 rounded-xl bg-[#f6ebd0]/85 space-y-2">
+          <div class="text-4xl">🧩</div>
+          <div class="text-xs font-black tracking-widest uppercase px-3 py-1 rounded-full bg-[#eadcb8] text-[#8b6914] border border-[#b8860b]/50 inline-block">
+            <span id="clue-fallback-path">images/p1_1.png</span>
+          </div>
+          <p class="text-xs sm:text-sm font-bold text-[#5c4532]">
+            （線索圖佔位框：將圖檔放入 <code class="text-[#2c1e16]">images/</code> 後會自動顯示）
+          </p>
+        </div>
+      </div>
+
+      <!-- 已送出鎖定狀態（全隊同步） -->
+      <div id="team-locked-box" class="hidden rounded-2xl border-2 border-[#b8860b] bg-[#eadcb8] p-4 sm:p-5 text-center font-black text-sm sm:text-base text-[#2c1e16]">
+        🔒 本隊答案已鎖定！等待另一隊作答與主持人揭曉答案…
+      </div>
+
+      <!-- 圖片 1 持有者專屬答案輸入框 -->
+      <div id="clue1-input-wrap" class="max-w-md mx-auto space-y-3 pt-1">
+        <p class="text-xs sm:text-sm font-black text-center text-[#9e2a2b]">
+          👑 你拿到圖片 1，負責代表全隊輸入最終答案：
+        </p>
+        <input
+          id="answer-input"
+          type="text"
+          autocomplete="off"
+          placeholder="請輸入答案（自動轉大寫）"
+          class="w-full px-4 py-3.5 rounded-xl parchment-inset text-center text-xl font-black tracking-[0.18em] uppercase text-[#2c1e16] focus:outline-none focus:ring-2 focus:ring-[#b8860b]"
+        />
+        <button type="button" onclick="submitTeamAnswer()" class="w-full py-3.5 rounded-2xl btn-bronze text-base font-black tracking-wider cursor-pointer">
+          送出並鎖定本隊答案
+        </button>
+      </div>
+
+      <!-- 非圖片 1 持有者提示 -->
+      <div id="clue-member-notice" class="hidden rounded-2xl border border-[#b8860b]/70 bg-[#faf3e0] p-4 text-center text-xs sm:text-sm font-bold text-[#5c4532]">
+        🗣️ 請與隊友口頭分享你看到的圖片線索！<br />
+        本回合由拿到「圖片 1」的隊友負責送出全隊答案。
+      </div>
+    </section>
+
+    <footer class="text-center text-[11px] text-[#8b6914] font-display tracking-[0.2em] py-2">
+      ✦ The very last magic war · Game 3: Collaborative Decryption ✦
+    </footer>
+  </div>
+
+  <!-- 最終勝利結算彈窗（任一隊先拿 2 勝即彈出） -->
+  <div id="summary-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#2c1e16]/70 backdrop-blur-[2px]">
+    <div class="parchment-panel rounded-3xl p-6 sm:p-9 w-full max-w-md text-center space-y-5 modal-anim border-2 border-[#b8860b]">
+      <div class="text-5xl">🏆</div>
+      <div class="space-y-1">
+        <p class="font-display text-xs tracking-[0.24em] text-[#8b6914] font-bold uppercase">Game 3 Complete</p>
+        <h2 class="text-2xl sm:text-3xl font-black text-[#2c1e16]">同心解密 最終結果</h2>
+        <p id="summary-winner-text" class="text-lg font-black text-[#9e2a2b] pt-1">—</p>
+      </div>
+      <div class="grid grid-cols-2 gap-3">
+        <div class="rounded-2xl border-2 border-[#9e2a2b]/50 bg-[#f9ecec] p-3">
+          <div class="text-xs font-black text-[#9e2a2b]">🦁 赤獅隊（A 隊）</div>
+          <div id="sum-a" class="font-display text-4xl font-black text-[#9e2a2b]">0</div>
+          <div class="text-[11px] font-bold text-[#9e2a2b]/80">勝</div>
+        </div>
+        <div class="rounded-2xl border-2 border-[#1d5b4c]/50 bg-[#e9f2ed] p-3">
+          <div class="text-xs font-black text-[#1d5b4c]">🐍 銀蛇隊（B 隊）</div>
+          <div id="sum-b" class="font-display text-4xl font-black text-[#1d5b4c]">0</div>
+          <div class="text-[11px] font-bold text-[#1d5b4c]/80">勝</div>
+        </div>
+      </div>
+      <p class="text-xs font-bold text-[#5c4532]">獲勝隊伍可佔領九宮格第 3 格！</p>
+      <div class="flex flex-col sm:flex-row gap-2.5">
+        <a href="index.html" class="flex-1 py-3 rounded-2xl btn-bronze text-sm font-black text-center">
+          ← 返回九宮格主控台
+        </a>
+        <button type="button" onclick="closeSummaryModal()" class="px-4 py-3 rounded-2xl border border-[#b8860b] bg-[#faf3e0] text-[#2c1e16] text-sm font-bold cursor-pointer">
+          留在畫面
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* =========================================================
+       3 回合定稿題庫與預設 5v5 示範名單
+       ========================================================= */
+    const ROUNDS = [
+      { id: 1, answer: 'LUMOS' },
+      { id: 2, answer: '9527' },
+      { id: 3, answer: 'ESCAPE' }
+    ];
+
+    const FALLBACK_ROSTER = {
+      A: ['小明', '阿華', '雅婷', '廷宇', '家豪'],
+      B: ['小美', '佳穎', '冠宇', '欣怡', '詩涵']
+    };
+
+    const STATE_KEY = 'magic_war_game3_state_v2';
+    const AUTH_KEY_V2 = 'magic_war_auth_v2';
+    const AUTH_KEY_V1 = 'magic_war_auth';
+    const SHARED_KEY_V2 = 'magic_war_shared_v2';
+    const INDEX_KEY_V1 = 'magic_war_index_state';
+
+    const syncChannel = typeof BroadcastChannel !== 'undefined'
+      ? new BroadcastChannel('magic_war_game3')
+      : null;
+
+    const DEFAULT_STATE = {
+      roundIndex: 0,
+      winsA: 0,
+      winsB: 0,
+      subA: null,
+      subB: null,
+      revealed: false,
+      roundWinner: null,
+      roundAwarded: false,
+      assignments: { A: {}, B: {} }
+    };
+
+    let state = loadState();
+    let currentRole = null;
+    let previewView = 'host';
+    let myProfile = { nickname: '', team: 'A' };
+    let simTeam = 'A';
+    let simMemberName = '';
+
+    function fisherYatesShuffle(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function getLobbyPlayers() {
+      try {
+        const raw = localStorage.getItem(SHARED_KEY_V2) || localStorage.getItem(INDEX_KEY_V1);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed.players)) return parsed.players;
+        }
+      } catch (e) {}
+      return [];
+    }
+
+    function getTeamRosterFromLobby(team) {
+      const names = getLobbyPlayers()
+        .filter(p => p.team === team && (p.name || p.nickname))
+        .map(p => p.name || p.nickname);
+      return names.length > 0 ? names : [...FALLBACK_ROSTER[team]];
+    }
+
+    function findTeamFromLobby(nick) {
+      const found = getLobbyPlayers().find(p => (p.name || p.nickname) === nick);
+      return (found && (found.team === 'A' || found.team === 'B')) ? found.team : null;
+    }
+
+    function buildTeamAssignmentMap(team) {
+      const roster = getTeamRosterFromLobby(team);
+      const shuffledMembers = fisherYatesShuffle(roster);
+      const cluePool = fisherYatesShuffle([1, 2, 3, 4, 5]);
+      const map = {};
+      shuffledMembers.forEach((name, idx) => {
+        map[name] = idx < 5 ? cluePool[idx] : (idx % 5) + 1;
+      });
+      return map;
+    }
+
+    function generateNewAssignments() {
+      state.assignments = {
+        A: buildTeamAssignmentMap('A'),
+        B: buildTeamAssignmentMap('B')
+      };
+    }
+
+    function ensureAssignmentsExist() {
+      const hasA = state.assignments && state.assignments.A && Object.keys(state.assignments.A).length > 0;
+      const hasB = state.assignments && state.assignments.B && Object.keys(state.assignments.B).length > 0;
+      if (!hasA || !hasB) {
+        generateNewAssignments();
+        saveStateOnly();
+      }
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STATE_KEY);
+        if (!raw) return structuredClone(DEFAULT_STATE);
+        return { ...structuredClone(DEFAULT_STATE), ...JSON.parse(raw) };
+      } catch (e) {
+        return structuredClone(DEFAULT_STATE);
+      }
+    }
+
+    function saveStateOnly() {
+      try { localStorage.setItem(STATE_KEY, JSON.stringify(state)); } catch (e) {}
+      if (syncChannel) {
+        try { syncChannel.postMessage({ type: 'game3_state', payload: state }); } catch (e) {}
+      }
+    }
+
+    function saveAndBroadcast() {
+      saveStateOnly();
+      render();
+    }
+
+    function loadAuthFromLobby() {
+      try {
+        const raw = localStorage.getItem(AUTH_KEY_V2) || localStorage.getItem(AUTH_KEY_V1);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          const role = parsed.authRole || parsed.role;
+          if (role) {
+            currentRole = role;
+            previewView = role;
+            myProfile.nickname = parsed.nickname || '';
+            const lobbyTeam = myProfile.nickname ? findTeamFromLobby(myProfile.nickname) : null;
+            myProfile.team = lobbyTeam || (parsed.team === 'B' ? 'B' : 'A');
+            return true;
+          }
+        }
+      } catch (e) {}
+      return false;
+    }
+
+    function saveAuth() {
+      const v1 = { role: currentRole, nickname: myProfile.nickname, team: myProfile.team };
+      const v2 = { unlocked: true, authRole: currentRole, nickname: myProfile.nickname, team: myProfile.team };
+      try {
+        localStorage.setItem(AUTH_KEY_V1, JSON.stringify(v1));
+        localStorage.setItem(AUTH_KEY_V2, JSON.stringify(v2));
+      } catch (e) {}
+    }
+
+    if (syncChannel) {
+      syncChannel.addEventListener('message', (e) => {
+        if (e.data && e.data.type === 'game3_state' && e.data.payload) {
+          state = { ...structuredClone(DEFAULT_STATE), ...e.data.payload };
+          render();
+        }
+      });
+    }
+    window.addEventListener('storage', (e) => {
+      if (e.key === STATE_KEY && e.newValue) {
+        state = loadState();
+        render();
+      }
+    });
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function showToast(msg) {
+      const box = document.getElementById('toast-box');
+      const el = document.createElement('div');
+      el.className = 'modal-anim pointer-events-auto px-4 py-2 rounded-xl border border-[#b8860b] bg-[#fbf5e4] text-[#2c1e16] shadow-lg text-xs sm:text-sm font-bold';
+      el.textContent = msg;
+      box.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transition = 'opacity 0.25s ease';
+        setTimeout(() => el.remove(), 260);
+      }, 2200);
+    }
+
+    function formatTime(ts) {
+      const d = new Date(ts);
+      return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}:${String(d.getSeconds()).padStart(2, '0')}`;
+    }
+
+    function showScreen(screenId) {
+      document.getElementById('screen-auth').classList.toggle('hidden', screenId !== 'screen-auth');
+      document.getElementById('screen-game').classList.toggle('hidden', screenId !== 'screen-game');
+    }
+
+    function loginAs(role) {
+      const nickInput = document.getElementById('auth-nickname-input');
+      const nick = nickInput ? nickInput.value.trim() : '';
+      currentRole = role;
+      previewView = role;
+      if (role === 'player') {
+        myProfile.nickname = nick || FALLBACK_ROSTER.A[0];
+        myProfile.team = findTeamFromLobby(myProfile.nickname) || 'A';
+      } else {
+        myProfile.nickname = nick || (role === 'host' ? '主持人' : '大螢幕');
+      }
+      saveAuth();
+      ensureAssignmentsExist();
+      showScreen('screen-game');
+      render();
+    }
+
+    window.logoutGame3 = function() {
+      try {
+        localStorage.removeItem(AUTH_KEY_V1);
+        localStorage.removeItem(AUTH_KEY_V2);
+      } catch (e) {}
+      currentRole = null;
+      document.getElementById('auth-password-input').value = '';
+      showScreen('screen-auth');
+    };
+
+    window.switchView = function(view) {
+      if (currentRole !== 'host') return;
+      previewView = view;
+      render();
+    };
+
+    window.setSimTeam = function(team) {
+      simTeam = team;
+      const map = state.assignments[team] || {};
+      const names = Object.keys(map);
+      if (names.length > 0 && !names.includes(simMemberName)) {
+        const holder1 = names.find(n => map[n] === 1);
+        simMemberName = holder1 || names[0];
+      }
+      render();
+    };
+
+    window.setSimMember = function(name) {
+      simMemberName = name;
+      render();
+    };
+
+    window.showClueFallback = function() {
+      document.getElementById('clue-img').classList.add('hidden');
+      document.getElementById('clue-fallback').classList.remove('hidden');
+    };
+
+    window.showClueImage = function() {
+      document.getElementById('clue-img').classList.remove('hidden');
+      document.getElementById('clue-fallback').classList.add('hidden');
+    };
+
+    window.reshuffleClueAssignments = function() {
+      if (currentRole !== 'host') return;
+      generateNewAssignments();
+      const map = state.assignments[simTeam] || {};
+      const holder1 = Object.keys(map).find(n => map[n] === 1);
+      if (holder1) simMemberName = holder1;
+      showToast('🎲 已為兩隊重新洗牌分配不重複的線索圖（1～5）！');
+      saveAndBroadcast();
+    };
+
+    function getActivePlayerContext() {
+      if (currentRole === 'host') {
+        const team = simTeam;
+        const map = state.assignments[team] || {};
+        const names = Object.keys(map);
+        const name = (simMemberName && map[simMemberName] !== undefined)
+          ? simMemberName
+          : (names.find(n => map[n] === 1) || names[0] || '玩家');
+        const clueNum = map[name] || 1;
+        return { team, name, clueNum };
+      } else {
+        const team = myProfile.team === 'B' ? 'B' : 'A';
+        const map = state.assignments[team] || {};
+        const name = myProfile.nickname || Object.keys(map)[0] || '神秘巫師';
+        const clueNum = map[name] !== undefined ? map[name] : 2;
+        return { team, name, clueNum };
+      }
+    }
+
+    window.submitTeamAnswer = function() {
+      const ctx = getActivePlayerContext();
+      if ((ctx.team === 'A' && state.subA) || (ctx.team === 'B' && state.subB)) return;
+      const input = document.getElementById('answer-input');
+      const raw = input.value.trim().toUpperCase();
+      if (!raw) {
+        showToast('請先輸入答案再送出喔！');
+        input.focus();
+        return;
+      }
+      const target = ROUNDS[state.roundIndex].answer.toUpperCase();
+      const now = Date.now();
+      const payload = { answer: raw, correct: raw === target, time: now, label: formatTime(now) };
+      if (ctx.team === 'A') state.subA = payload;
+      else state.subB = payload;
+      input.value = '';
+      showToast(`🔒 ${ctx.team === 'A' ? '赤獅隊' : '銀蛇隊'} 答案已鎖定！`);
+      saveAndBroadcast();
+    };
+
+    window.simulateSubmit = function(team, isCorrect) {
+      if (currentRole !== 'host') return;
+      const target = ROUNDS[state.roundIndex].answer.toUpperCase();
+      const now = Date.now();
+      const payload = { answer: isCorrect ? target : 'WRONG', correct: isCorrect, time: now, label: formatTime(now) };
+      if (team === 'A') state.subA = payload;
+      else state.subB = payload;
+      showToast(`已模擬 ${team} 隊送出（${isCorrect ? '答對' : '答錯'}）`);
+      saveAndBroadcast();
+    };
+
+    window.revealAnswer = function() {
+      if (currentRole !== 'host') return;
+      state.revealed = true;
+      if (!state.roundAwarded) {
+        let winner = 'NONE';
+        const aOk = Boolean(state.subA && state.subA.correct);
+        const bOk = Boolean(state.subB && state.subB.correct);
+        if (aOk && bOk) winner = state.subA.time <= state.subB.time ? 'A' : 'B';
+        else if (aOk) winner = 'A';
+        else if (bOk) winner = 'B';
+
+        state.roundWinner = winner;
+        if (winner === 'A') state.winsA += 1;
+        if (winner === 'B') state.winsB += 1;
+        state.roundAwarded = true;
+      }
+      saveAndBroadcast();
+      checkFinalWinner();
+    };
+
+    window.awardRound = function(team) {
+      if (currentRole !== 'host') return;
+      if (!state.roundAwarded) {
+        if (team === 'A') state.winsA += 1;
+        else state.winsB += 1;
+        state.roundWinner = team;
+        state.roundAwarded = true;
+      }
+      state.revealed = true;
+      saveAndBroadcast();
+      checkFinalWinner();
+    };
+
+    function checkFinalWinner() {
+      if (state.winsA >= 2 || state.winsB >= 2) {
+        document.getElementById('sum-a').textContent = state.winsA;
+        document.getElementById('sum-b').textContent = state.winsB;
+        document.getElementById('summary-winner-text').textContent =
+          state.winsA >= 2
+            ? '🎉 赤獅隊（A 隊）率先拿下 2 勝！佔領第 3 格！'
+            : '🎉 銀蛇隊（B 隊）率先拿下 2 勝！佔領第 3 格！';
+        document.getElementById('summary-modal').classList.remove('hidden');
+      }
+    }
+
+    window.closeSummaryModal = function() {
+      document.getElementById('summary-modal').classList.add('hidden');
+    };
+
+    window.nextRound = function() {
+      if (currentRole !== 'host') return;
+      if (state.winsA >= 2 || state.winsB >= 2) { checkFinalWinner(); return; }
+      if (state.roundIndex >= ROUNDS.length - 1) {
+        checkFinalWinner();
+        showToast('已經是最後一回合囉！');
+        return;
+      }
+      state.roundIndex += 1;
+      state.subA = null;
+      state.subB = null;
+      state.revealed = false;
+      state.roundWinner = null;
+      state.roundAwarded = false;
+      generateNewAssignments();
+      showToast(`➡️ 已進入第 ${state.roundIndex + 1} 回合，並重新洗牌分配線索圖！`);
+      saveAndBroadcast();
+    };
+
+    window.resetGame = function() {
+      if (currentRole !== 'host') return;
+      state = structuredClone(DEFAULT_STATE);
+      generateNewAssignments();
+      document.getElementById('summary-modal').classList.add('hidden');
+      showToast('🔄 已重置第 3 關所有回合、勝場並重新洗牌！');
+      saveAndBroadcast();
+    };
+
+    function renderAssignmentList(team, elId) {
+      const container = document.getElementById(elId);
+      const map = (state.assignments && state.assignments[team]) || {};
+      const entries = Object.entries(map).sort((a, b) => a[1] - b[1]);
+      if (!entries.length) {
+        container.innerHTML = '<div class="text-[#5c4532] py-1">尚無名單</div>';
+        return;
+      }
+      container.innerHTML = entries.map(([name, num]) => {
+        const isHolder1 = num === 1;
+        const rowCls = isHolder1
+          ? 'bg-[#f8e6b4] border-2 border-[#b8860b] text-[#2c1e16]'
+          : 'bg-[#fbf5e4] border border-[#b8860b]/40 text-[#5c4532]';
+        return `
+          <div class="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-xl ${rowCls}">
+            <span class="truncate font-black">${isHolder1 ? '👑 ' : ''}${escapeHtml(name)}</span>
+            <span class="shrink-0 px-2 py-0.5 rounded-full text-[11px] font-black ${
+              isHolder1 ? 'bg-[#9e2a2b] text-[#fffbf0]' : 'bg-[#eadcb8] text-[#2c1e16]'
+            }">
+              圖片 ${num}${isHolder1 ? '（輸入）' : ''}
+            </span>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function render() {
+      ensureAssignmentsExist();
+      const round = ROUNDS[state.roundIndex];
+      const effectiveView = currentRole === 'host' ? previewView : (currentRole || 'player');
+      const isHostView = effectiveView === 'host';
+      const isPlayerView = effectiveView === 'player';
+
+      const switcherBar = document.getElementById('role-switcher-bar');
+      switcherBar.classList.toggle('hidden', currentRole !== 'host');
+
+      ['host', 'tv', 'player'].forEach(v => {
+        const btn = document.getElementById(`sw-btn-${v}`);
+        if (btn) {
+          btn.className = effectiveView === v
+            ? 'px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-black bg-[#2c1e16] text-[#f4ebd0] shadow-sm cursor-pointer'
+            : 'px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-black text-[#5c4532] hover:text-[#2c1e16] cursor-pointer';
+        }
+      });
+
+      document.getElementById('score-a').textContent = state.winsA;
+      document.getElementById('score-b').textContent = state.winsB;
+      document.getElementById('round-num').textContent = round.id;
+
+      document.getElementById('host-panel').classList.toggle('hidden', !isHostView);
+      document.getElementById('status-card').classList.toggle('hidden', isPlayerView);
+      document.getElementById('player-panel').classList.toggle('hidden', !isPlayerView);
+
+      if (isHostView) {
+        document.getElementById('host-round-label').textContent = round.id;
+        document.getElementById('host-answer-text').textContent = round.answer;
+        document.getElementById('host-img-idx-1').textContent = round.id;
+        document.getElementById('host-img-idx-2').textContent = round.id;
+
+        renderAssignmentList('A', 'host-assign-list-a');
+        renderAssignmentList('B', 'host-assign-list-b');
+
+        const bothDone = Boolean(state.subA && state.subB);
+        document.getElementById('btn-reveal-answer').textContent = bothDone
+          ? '✨ 兩隊已送出！顯示答案'
+          : '👁 顯示本回合答案';
+      }
+
+      const updateSubCard = (team, sub) => {
+        const stEl = document.getElementById(`sub-status-${team.toLowerCase()}`);
+        const dtEl = document.getElementById(`sub-detail-${team.toLowerCase()}`);
+        if (!sub) {
+          stEl.textContent = '解謎中…';
+          stEl.className = 'text-xl sm:text-2xl font-black text-[#5c4532]';
+          dtEl.textContent = '';
+        } else if (!state.revealed && !isHostView) {
+          stEl.textContent = '🔒 答案已鎖定';
+          stEl.className = 'text-xl sm:text-2xl font-black text-[#8b6914]';
+          dtEl.textContent = `送出時間：${sub.label}`;
+        } else {
+          stEl.textContent = sub.correct ? `✅ 答對（${sub.answer}）` : `❌ 答錯（${sub.answer}）`;
+          stEl.className = sub.correct
+            ? 'text-xl sm:text-2xl font-black text-[#1d5b4c]'
+            : 'text-xl sm:text-2xl font-black text-[#9e2a2b]';
+          dtEl.textContent = `送出時間：${sub.label}`;
+        }
+      };
+      updateSubCard('A', state.subA);
+      updateSubCard('B', state.subB);
+
+      const revBanner = document.getElementById('reveal-banner');
+      revBanner.classList.toggle('hidden', !state.revealed);
+      document.getElementById('reveal-answer-text').textContent = round.answer;
+      document.getElementById('round-winner-text').textContent =
+        state.roundWinner === 'A'
+          ? '🦁 赤獅隊（A 隊）較快答對，拿下本回合！'
+          : state.roundWinner === 'B'
+            ? '🐍 銀蛇隊（B 隊）較快答對，拿下本回合！'
+            : '⚖️ 本回合兩隊皆未答對，可進入下一回合或由主持人判定！';
+
+      if (isPlayerView) {
+        const simBar = document.getElementById('host-sim-bar');
+        simBar.classList.toggle('hidden', currentRole !== 'host');
+
+        const ctx = getActivePlayerContext();
+
+        if (currentRole === 'host') {
+          document.getElementById('sim-team-a').className = simTeam === 'A'
+            ? 'px-2.5 py-1 rounded-lg bg-[#9e2a2b] text-[#fbf5e6] border border-[#9e2a2b] cursor-pointer'
+            : 'px-2.5 py-1 rounded-lg bg-[#f9ecec] text-[#9e2a2b] border border-[#9e2a2b]/50 cursor-pointer';
+          document.getElementById('sim-team-b').className = simTeam === 'B'
+            ? 'px-2.5 py-1 rounded-lg bg-[#1d5b4c] text-[#f2f7f4] border border-[#1d5b4c] cursor-pointer'
+            : 'px-2.5 py-1 rounded-lg bg-[#e9f2ed] text-[#1d5b4c] border border-[#1d5b4c]/50 cursor-pointer';
+
+          const map = state.assignments[simTeam] || {};
+          const entries = Object.entries(map).sort((a, b) => a[1] - b[1]);
+          document.getElementById('sim-member-pills').innerHTML = entries.map(([name, num]) => {
+            const active = ctx.name === name;
+            return `
+              <button type="button" onclick="setSimMember('${escapeHtml(name)}')" class="px-2 py-0.5 rounded-lg border text-[11px] cursor-pointer ${
+                active
+                  ? 'bg-[#2c1e16] text-[#f4ebd0] border-[#2c1e16] font-black'
+                  : 'bg-[#fbf5e4] text-[#5c4532] border-[#b8860b]/50'
+              }">
+                ${num === 1 ? '👑' : ''}${escapeHtml(name)}(${num})
+              </button>
+            `;
+          }).join('');
+        }
+
+        const identityEl = document.getElementById('player-identity');
+        if (ctx.team === 'A') {
+          identityEl.textContent = `🦁 赤獅隊（A 隊） ${ctx.name}`;
+          identityEl.className = 'px-3 py-1 rounded-full border border-[#9e2a2b]/50 bg-[#f9ecec] text-[#9e2a2b]';
+        } else {
+          identityEl.textContent = `🐍 銀蛇隊（B 隊） ${ctx.name}`;
+          identityEl.className = 'px-3 py-1 rounded-full border border-[#1d5b4c]/50 bg-[#e9f2ed] text-[#1d5b4c]';
+        }
+
+        document.getElementById('player-clue-badge').textContent = `線索編號：圖片 ${ctx.clueNum}`;
+
+        const path = `images/p${round.id}_${ctx.clueNum}.png`;
+        document.getElementById('clue-fallback-path').textContent = path;
+        const imgEl = document.getElementById('clue-img');
+        if (imgEl.getAttribute('src') !== path) {
+          imgEl.setAttribute('src', path);
+        }
+
+        const teamSubmitted = ctx.team === 'A' ? Boolean(state.subA) : Boolean(state.subB);
+        document.getElementById('team-locked-box').classList.toggle('hidden', !teamSubmitted);
+        document.getElementById('clue1-input-wrap').classList.toggle('hidden', !(ctx.clueNum === 1 && !teamSubmitted && !state.revealed));
+        document.getElementById('clue-member-notice').classList.toggle('hidden', !(ctx.clueNum !== 1 && !teamSubmitted && !state.revealed));
+      }
+    }
+
+    function handleAuthSubmit() {
+      const code = document.getElementById('auth-password-input').value.trim();
+      const errEl = document.getElementById('auth-error-msg');
+      if (code === '0113') { errEl.classList.add('hidden'); loginAs('player'); }
+      else if (code === '0113host') { errEl.classList.add('hidden'); loginAs('host'); }
+      else if (code === '0113tv') { errEl.classList.add('hidden'); loginAs('tv'); }
+      else errEl.classList.remove('hidden');
+    }
+
+    document.getElementById('btn-auth-submit').addEventListener('click', handleAuthSubmit);
+    document.getElementById('auth-password-input').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') handleAuthSubmit();
+    });
+    document.getElementById('auth-nickname-input').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') handleAuthSubmit();
+    });
+    document.getElementById('answer-input').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') window.submitTeamAnswer();
+    });
+
+    window.addEventListener('load', () => {
+      const hasAuth = loadAuthFromLobby();
+      ensureAssignmentsExist();
+      if (hasAuth) {
+        showScreen('screen-game');
+        render();
+      } else {
+        showScreen('screen-auth');
+      }
+    });
+  </script>
+</body>
+</html>

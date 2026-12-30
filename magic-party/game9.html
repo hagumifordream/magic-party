@@ -1,0 +1,1042 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>9. 影劇停一下 — The very last magic war</title>
+  <!-- 載入 Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- 載入歐式襯線字體 Cinzel 與繁體中文思源宋體 Noto Serif TC -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;900&family=Noto+Serif+TC:wght@400;600;700;900&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --parchment-bg: #f4ebd0;
+      --parchment-card: #fbf5e4;
+      --bronze: #b8860b;
+      --bronze-dark: #8b6914;
+      --ink: #2c1e16;
+      --ink-muted: #5c4532;
+      --team-a: #740001;
+      --team-b: #1a472a;
+    }
+
+    body {
+      font-family: 'Noto Serif TC', Georgia, serif;
+      color: var(--ink);
+      background-color: var(--parchment-bg);
+      background-image:
+        radial-gradient(circle at 12% 10%, rgba(255, 252, 240, 0.85) 0%, transparent 45%),
+        radial-gradient(circle at 88% 90%, rgba(184, 134, 11, 0.14) 0%, transparent 50%),
+        radial-gradient(circle at 50% 50%, rgba(244, 235, 208, 0.72) 0%, rgba(227, 211, 174, 0.88) 100%),
+        repeating-linear-gradient(
+          0deg,
+          rgba(139, 105, 20, 0.025) 0px,
+          rgba(139, 105, 20, 0.025) 1px,
+          transparent 1px,
+          transparent 4px
+        );
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    .font-cinzel { font-family: 'Cinzel', 'Noto Serif TC', serif; }
+
+    .parchment-card {
+      background: linear-gradient(155deg, rgba(252, 247, 232, 0.97) 0%, rgba(240, 227, 196, 0.98) 100%);
+      border: 1.5px solid var(--bronze);
+      box-shadow: 0 10px 26px rgba(44, 30, 22, 0.13), inset 0 0 30px rgba(139, 105, 20, 0.13);
+      position: relative;
+    }
+
+    .inner-frame::after {
+      content: '';
+      position: absolute;
+      inset: 5px;
+      border: 1px solid rgba(139, 105, 20, 0.28);
+      border-radius: inherit;
+      pointer-events: none;
+    }
+
+    .btn-team-a {
+      background: linear-gradient(180deg, #911a1b 0%, #740001 100%);
+      color: #fbf5e6;
+      border: 1px solid #4a0000;
+      box-shadow: 0 3px 8px rgba(44, 30, 22, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+      transition: all 0.18s ease;
+    }
+    .btn-team-a:hover:not(:disabled) { filter: brightness(1.08); transform: translateY(-1px); }
+
+    .btn-team-b {
+      background: linear-gradient(180deg, #24613a 0%, #1a472a 100%);
+      color: #f2f7f4;
+      border: 1px solid #0e2918;
+      box-shadow: 0 3px 8px rgba(44, 30, 22, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+      transition: all 0.18s ease;
+    }
+    .btn-team-b:hover:not(:disabled) { filter: brightness(1.08); transform: translateY(-1px); }
+
+    .btn-bronze {
+      background: linear-gradient(180deg, #cfa135 0%, #9b7318 100%);
+      color: #fffbf0;
+      border: 1px solid #6f500e;
+      box-shadow: 0 3px 10px rgba(44, 30, 22, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.3);
+      transition: all 0.18s ease;
+    }
+    .btn-bronze:hover:not(:disabled) { filter: brightness(1.06); transform: translateY(-1px); }
+
+    .film-strip {
+      background: #2c1e16;
+      color: #f4ebd0;
+      border: 3px solid var(--bronze);
+      box-shadow: 0 12px 30px rgba(44, 30, 22, 0.32), inset 0 0 24px rgba(0, 0, 0, 0.55);
+      position: relative;
+    }
+    .film-holes {
+      height: 16px;
+      background-image: repeating-linear-gradient(
+        90deg,
+        transparent 0px,
+        transparent 10px,
+        #f4ebd0 10px,
+        #f4ebd0 24px,
+        transparent 24px,
+        transparent 34px
+      );
+      opacity: 0.78;
+    }
+
+    @keyframes sealPop {
+      0% { transform: scale(0.95) translateY(-6px); opacity: 0; }
+      100% { transform: scale(1) translateY(0); opacity: 1; }
+    }
+    .seal-pop { animation: sealPop 0.35s ease-out forwards; }
+  </style>
+</head>
+<body class="antialiased selection:bg-amber-900/20">
+
+  <div id="toast-box" class="fixed top-4 left-1/2 -translate-x-1/2 z-[100] flex flex-col gap-2 items-center pointer-events-none w-11/12 max-w-md"></div>
+
+  <!-- 密碼分流登入閘門（無密碼提示、無快速測試通道） -->
+  <div id="screen-auth" class="min-h-screen hidden flex items-center justify-center p-4">
+    <div class="parchment-card rounded-3xl p-6 sm:p-10 w-full max-w-md text-center space-y-6 seal-pop border-2 border-[#b8860b]">
+      <div class="space-y-2">
+        <div class="text-5xl">🎬</div>
+        <p class="font-cinzel text-xs tracking-[0.26em] uppercase text-[#8b6914] font-bold">✦ The very last magic war ✦</p>
+        <h1 class="text-2xl sm:text-3xl font-black text-[#2c1e16]">第 9 關：影劇停一下</h1>
+        <p class="text-sm text-[#5c4532]">
+          請輸入現場通關密語進入<br />
+          <span class="text-xs text-[#8b6914]">（若已從 index.html 登入將自動略過此頁）</span>
+        </p>
+      </div>
+      <div class="space-y-3 text-left">
+        <input id="auth-pw-input" type="password" autocomplete="off" placeholder="請輸入通關密語…"
+          class="w-full px-4 py-3.5 rounded-xl border border-[#b8860b] bg-[#fffdf7] text-center text-lg font-black tracking-[0.2em] text-[#2c1e16] focus:outline-none focus:ring-2 focus:ring-[#b8860b]" />
+        <p id="auth-pw-err" class="hidden text-xs font-bold text-[#740001] text-center">通關密語不正確，請再試一次！</p>
+      </div>
+      <button onclick="submitPasscode()" class="w-full py-3.5 rounded-2xl btn-bronze text-base font-black tracking-wider cursor-pointer">
+        進入影劇停一下 →
+      </button>
+      <div class="pt-1">
+        <a href="index.html" class="text-xs font-bold text-[#8b6914] hover:underline">← 返回九宮格主控台</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- 最終結算彈窗（平手共同佔領第 9 格） -->
+  <div id="summary-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#2c1e16]/75 backdrop-blur-[2px]">
+    <div class="parchment-card rounded-3xl p-6 sm:p-9 w-full max-w-md text-center space-y-5 seal-pop border-2 border-[#b8860b]">
+      <div class="text-5xl">🏆</div>
+      <div class="space-y-1">
+        <p class="font-cinzel text-xs tracking-[0.24em] text-[#8b6914] font-bold uppercase">Game 9 Complete</p>
+        <h2 class="text-2xl sm:text-3xl font-black text-[#2c1e16]">影劇停一下 最終結算</h2>
+        <p id="summary-winner-text" class="text-lg font-black text-[#740001] pt-1">—</p>
+      </div>
+      <div class="grid grid-cols-2 gap-3">
+        <div class="rounded-2xl border-2 border-[#740001]/50 bg-[#f7ebeb] p-3">
+          <div class="text-xs font-black text-[#740001]">🦁 赤獅隊（A 隊）</div>
+          <div id="sum-score-a" class="font-cinzel text-4xl font-black text-[#740001]">0</div>
+          <div class="text-[11px] font-bold text-[#740001]/80">總分</div>
+        </div>
+        <div class="rounded-2xl border-2 border-[#1a472a]/50 bg-[#eaf1ee] p-3">
+          <div class="text-xs font-black text-[#1a472a]">🐍 銀蛇隊（B 隊）</div>
+          <div id="sum-score-b" class="font-cinzel text-4xl font-black text-[#1a472a]">0</div>
+          <div class="text-[11px] font-bold text-[#1a472a]/80">總分</div>
+        </div>
+      </div>
+      <div class="flex flex-col sm:flex-row gap-2.5">
+        <a href="index.html" class="flex-1 py-3 rounded-2xl btn-bronze text-sm font-black text-center">← 返回九宮格主控台</a>
+        <button onclick="resetGame()" class="px-4 py-3 rounded-2xl border border-[#b8860b] bg-[#faf3e0] text-[#2c1e16] text-sm font-bold cursor-pointer">🔄 再玩一局</button>
+      </div>
+      <button onclick="closeSummaryModal()" class="text-xs font-bold text-[#8b6914] hover:underline cursor-pointer">關閉視窗</button>
+    </div>
+  </div>
+
+  <!-- 主頁面內容 -->
+  <div id="screen-game" class="hidden max-w-6xl mx-auto px-3.5 sm:px-6 py-4 sm:py-6 space-y-5">
+
+    <!-- 1. 頁首：標題、兩隊即時總分與 4 視角切換器（僅主持人可見切換列） -->
+    <header class="parchment-card inner-frame rounded-2xl p-4 sm:p-5 flex flex-col lg:flex-row items-center justify-between gap-4">
+      <div class="text-center lg:text-left">
+        <div class="font-cinzel text-[11px] sm:text-xs tracking-[0.22em] text-[#8b6914] font-bold">
+          ✦ The very last magic war ✦
+        </div>
+        <div class="flex flex-wrap items-center justify-center lg:justify-start gap-2.5 mt-0.5">
+          <h1 class="text-xl sm:text-2xl font-black text-[#2c1e16]">9. 影劇停一下</h1>
+          <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-[#eadcb8] border border-[#b8860b] text-[#2c1e16]">
+            累計錯 3 題出局｜最多 5 題
+          </span>
+        </div>
+        <div class="flex items-center justify-center lg:justify-start gap-3 text-xs sm:text-sm font-bold mt-1.5">
+          <span class="text-[#740001]">🦁 赤獅隊：<span id="header-score-a" class="font-cinzel text-lg font-black">0</span></span>
+          <span class="text-[#b8860b]">vs</span>
+          <span class="text-[#1a472a]">🐍 銀蛇隊：<span id="header-score-b" class="font-cinzel text-lg font-black">0</span></span>
+        </div>
+      </div>
+
+      <div class="flex flex-col items-center lg:items-end gap-2">
+        <div id="host-switcher-bar" class="hidden inline-flex flex-wrap justify-center rounded-xl border border-[#b8860b] bg-[#e9dcb8] p-1 gap-0.5">
+          <button id="role-btn-host" onclick="setPreviewView('host')" class="px-2.5 py-1.5 rounded-lg text-[11px] sm:text-xs font-bold transition cursor-pointer">
+            👑 主持人控場
+          </button>
+          <button id="role-btn-observer" onclick="setPreviewView('observer')" class="px-2.5 py-1.5 rounded-lg text-[11px] sm:text-xs font-bold transition cursor-pointer">
+            📺 大螢幕旁觀者
+          </button>
+          <button id="role-btn-teamA" onclick="setPreviewView('teamA')" class="px-2.5 py-1.5 rounded-lg text-[11px] sm:text-xs font-bold transition cursor-pointer">
+            🦁 A隊選手
+          </button>
+          <button id="role-btn-teamB" onclick="setPreviewView('teamB')" class="px-2.5 py-1.5 rounded-lg text-[11px] sm:text-xs font-bold transition cursor-pointer">
+            🐍 B隊選手
+          </button>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-center gap-2">
+          <a href="index.html" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl border border-[#b8860b] bg-[#fbf5e4] hover:bg-[#eadcb8] text-[#2c1e16] text-xs font-bold transition">
+            <span>← 返回九宮格主控台</span>
+          </a>
+          <button id="btn-logout" onclick="logoutGame9()" class="hidden px-3 py-1 rounded-xl border border-[#740001]/45 bg-[#f7ebeb] hover:bg-[#efd7d7] text-[#740001] text-xs font-bold cursor-pointer">
+            登出
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- 2. 當前挑戰者狀態與起始隨機指派 -->
+    <section class="parchment-card inner-frame rounded-2xl p-4 sm:p-5 flex flex-col md:flex-row items-center justify-between gap-4">
+      <div class="flex items-center gap-3.5">
+        <div id="current-player-badge" class="w-14 h-14 rounded-full border-3 border-[#740001] bg-[#fbf5e4] flex items-center justify-center text-2xl font-black shadow-md shrink-0">
+          🎲
+        </div>
+        <div>
+          <div class="font-cinzel text-[10px] tracking-[0.2em] text-[#8b6914] font-bold uppercase">Current Challenger</div>
+          <div id="current-player-name" class="text-lg sm:text-xl font-black text-[#2c1e16]">
+            尚未指定起始玩家
+          </div>
+          <div id="current-player-progress" class="text-xs font-bold text-[#5c4532] mt-0.5">
+            請由主持人點擊右側「隨機指定起始玩家」開始輪流挑戰
+          </div>
+        </div>
+      </div>
+
+      <div id="host-top-controls" class="hidden flex flex-wrap items-center justify-center gap-2">
+        <button onclick="pickRandomStarter()" class="px-4 py-2 rounded-xl btn-bronze text-xs sm:text-sm font-bold cursor-pointer">
+          🎲 隨機指定起始玩家
+        </button>
+        <button onclick="nextChallengerManual()" class="px-3.5 py-2 rounded-xl border border-[#b8860b] bg-[#fbf5e4] hover:bg-[#eadcb8] text-[#2c1e16] text-xs font-bold cursor-pointer">
+          手動換下一位
+        </button>
+        <button onclick="openSummaryModal()" class="px-3.5 py-2 rounded-xl border border-[#740001]/45 bg-[#f7ebeb] hover:bg-[#efd7d7] text-[#740001] text-xs font-bold cursor-pointer">
+          🏆 結算總覽
+        </button>
+        <button onclick="resetGame()" class="px-3.5 py-2 rounded-xl border border-[#b8860b]/60 bg-[#efe2be] hover:bg-[#e5d29c] text-[#2c1e16] text-xs font-bold cursor-pointer">
+          🔄 重置
+        </button>
+      </div>
+    </section>
+
+    <div id="status-banner" class="hidden seal-pop parchment-card rounded-2xl p-4 text-center border-2 border-[#b8860b] bg-[#fbf3df]">
+      <div id="status-banner-title" class="text-lg sm:text-xl font-black text-[#2c1e16]"></div>
+      <div id="status-banner-sub" class="text-xs sm:text-sm text-[#5c4532] mt-0.5 font-semibold"></div>
+    </div>
+
+    <!-- 3. 復古電影膠捲舞台 -->
+    <section class="film-strip rounded-2xl overflow-hidden">
+      <div class="film-holes w-full"></div>
+      <div class="px-4 sm:px-8 py-6 sm:py-8 text-center space-y-4">
+        <div class="font-cinzel text-[11px] tracking-[0.28em] text-[#d6b15b] font-bold uppercase">
+          ✦ Freeze Frame Showcase ✦
+        </div>
+
+        <div class="flex flex-wrap items-center justify-center gap-2">
+          <span id="stage-cat-pill" class="px-3 py-1 rounded-full text-xs font-bold bg-[#b8860b]/25 border border-[#b8860b] text-[#f4ebd0]">
+            等待選擇分類
+          </span>
+          <span id="stage-type-pill" class="px-3 py-1 rounded-full text-xs font-bold bg-[#740001]/70 border border-[#d6b15b]/50 text-[#f4ebd0]">
+            類型：未抽出
+          </span>
+        </div>
+
+        <div id="stage-time-display" class="font-cinzel text-6xl sm:text-8xl font-black tracking-[0.12em] text-[#fbf5e4] leading-none py-1">
+          --:--
+        </div>
+
+        <div id="host-secret-title-box" class="hidden max-w-xl mx-auto rounded-xl border border-[#b8860b] bg-[#fbf5e4] text-[#2c1e16] p-3.5 shadow-lg space-y-1.5">
+          <div class="text-[10px] font-bold tracking-[0.2em] text-[#740001] uppercase">
+            👑 僅主持人可見・本輪抽中作品
+          </div>
+          <div id="host-movie-title" class="text-xl sm:text-2xl font-black">—</div>
+          <div id="host-movie-platform" class="inline-block px-2.5 py-0.5 rounded-full text-xs font-black bg-[#eadcb8] border border-[#b8860b] text-[#2c1e16]">
+            📺 可播平台：—
+          </div>
+          <div id="host-movie-limit" class="text-xs font-bold text-[#5c4532]">—</div>
+        </div>
+
+        <div id="public-secret-hint" class="text-xs sm:text-sm text-[#e3d3ae] font-semibold">
+          （片名與播放平台已由魔法封印，請依照主持人播放的定格畫面進行猜題！）
+        </div>
+
+        <div id="stage-action-bar" class="pt-2 flex flex-wrap items-center justify-center gap-3">
+          <button id="btn-draw-time" onclick="drawRandomTimestamp()" disabled
+            class="px-6 py-3 rounded-xl btn-bronze text-sm sm:text-base font-black tracking-wide cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed">
+            🎲 抽取定格時間
+          </button>
+        </div>
+
+        <div id="host-judge-bar" class="hidden pt-3 border-t border-[#b8860b]/35 flex flex-wrap items-center justify-center gap-3">
+          <button id="btn-judge-correct" onclick="judgeResult(true)" disabled
+            class="px-6 py-2.5 rounded-xl btn-team-b text-sm font-black cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed">
+            ✅ 猜對 (+10分)
+          </button>
+          <button id="btn-judge-wrong" onclick="judgeResult(false)" disabled
+            class="px-6 py-2.5 rounded-xl btn-team-a text-sm font-black cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed">
+            ❌ 猜錯 (累計+1錯)
+          </button>
+        </div>
+      </div>
+      <div class="film-holes w-full"></div>
+    </section>
+
+    <!-- 4. 8 大分類選擇面板 -->
+    <section class="parchment-card inner-frame rounded-2xl p-4 sm:p-6 space-y-4">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+        <div>
+          <div class="font-cinzel text-[11px] tracking-[0.2em] text-[#8b6914] font-bold uppercase">Step 1 · Category Selection</div>
+          <h2 class="text-lg font-black text-[#2c1e16]">選擇本輪影劇分類（每類最多抽 5 題）</h2>
+        </div>
+        <div id="category-hint-text" class="text-xs font-bold text-[#5c4532]">
+          已使用題數：0 / 40
+        </div>
+      </div>
+
+      <div id="category-grid" class="grid grid-cols-2 md:grid-cols-4 gap-3"></div>
+    </section>
+
+    <!-- 5. 兩隊總分看板與玩家挑戰紀錄表 -->
+    <section class="parchment-card inner-frame rounded-2xl p-4 sm:p-6 space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-[#b8860b]/35">
+        <div>
+          <div class="font-cinzel text-[11px] tracking-[0.2em] text-[#8b6914] font-bold uppercase">Challenge Ledger</div>
+          <h2 class="text-lg font-black text-[#2c1e16]">玩家挑戰紀錄表（累計錯 3 題出局｜最多 5 題）</h2>
+        </div>
+        <div class="flex items-center gap-3 text-xs sm:text-sm font-bold">
+          <span class="px-2.5 py-1 rounded-lg bg-[#f7ebeb] border border-[#740001]/40 text-[#740001]">
+            赤獅隊總分：<span id="board-score-a" class="font-cinzel font-black">0</span>
+          </span>
+          <span class="px-2.5 py-1 rounded-lg bg-[#eaf1ee] border border-[#1a472a]/40 text-[#1a472a]">
+            銀蛇隊總分：<span id="board-score-b" class="font-cinzel font-black">0</span>
+          </span>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div class="space-y-2">
+          <div class="text-xs font-black text-[#740001]">🦁 赤獅隊（Team A）</div>
+          <div id="ledger-a" class="space-y-2"></div>
+        </div>
+        <div class="space-y-2">
+          <div class="text-xs font-black text-[#1a472a]">🐍 銀蛇隊（Team B）</div>
+          <div id="ledger-b" class="space-y-2"></div>
+        </div>
+      </div>
+    </section>
+
+    <footer class="text-center text-[11px] text-[#8b6914] font-cinzel tracking-[0.18em] py-2">
+      ✦ The very last magic war · Movie & Series Freeze Frame ✦
+    </footer>
+  </div>
+
+  <script>
+    const MAX_QUESTIONS = 5;
+    const MAX_WRONG = 3;
+    const POINTS_PER_CORRECT = 10;
+
+    const STATE_KEY = 'magic_war_game9_state';
+    const AUTH_KEY_V2 = 'magic_war_auth_v2';
+    const AUTH_KEY_V1 = 'magic_war_auth';
+    const LOBBY_SHARED_KEY_V2 = 'magic_war_shared_v2';
+    const LOBBY_SHARED_KEY_V1 = 'magic_war_index_state';
+    const syncChannel = typeof BroadcastChannel !== 'undefined'
+      ? new BroadcastChannel('magic_war_game9')
+      : null;
+
+    const FALLBACK_PLAYERS = [
+      { id: 'a1', name: '玩家 A1', team: 'A' },
+      { id: 'a2', name: '玩家 A2', team: 'A' },
+      { id: 'a3', name: '玩家 A3', team: 'A' },
+      { id: 'a4', name: '玩家 A4', team: 'A' },
+      { id: 'a5', name: '玩家 A5', team: 'A' },
+      { id: 'b1', name: '玩家 B1', team: 'B' },
+      { id: 'b2', name: '玩家 B2', team: 'B' },
+      { id: 'b3', name: '玩家 B3', team: 'B' },
+      { id: 'b4', name: '玩家 B4', team: 'B' },
+      { id: 'b5', name: '玩家 B5', team: 'B' }
+    ];
+
+    const CATEGORY_DATA = [
+      {
+        id: 'dream', name: '1. 夢想國度', icon: '🏰', maxQuota: 5,
+        items: [
+          { title: '冰雪奇緣', type: 'movie', platform: 'Disney+' },
+          { title: '花木蘭', type: 'movie', platform: 'Disney+' },
+          { title: '魔法奇緣', type: 'movie', platform: 'Disney+' },
+          { title: '可可夜總會', type: 'movie', platform: 'Disney+' },
+          { title: '魔法滿屋', type: 'movie', platform: 'Disney+' },
+          { title: '腦筋急轉彎', type: 'movie', platform: 'Disney+' },
+          { title: '美女與野獸', type: 'movie', platform: 'Disney+' },
+          { title: '海洋奇緣', type: 'movie', platform: 'Disney+' }
+        ]
+      },
+      {
+        id: 'hero', name: '2. 我的英雄', icon: '🛡️', maxQuota: 5,
+        items: [
+          { title: '鋼鐵人(第一集)', type: 'movie', platform: 'Disney+' },
+          { title: '蜘蛛人：返家日', type: 'movie', platform: 'Netflix / HBO Max / friDay影音' },
+          { title: '復仇者聯盟：終局之戰', type: 'movie', platform: 'Disney+' },
+          { title: '美國隊長2：酷寒戰士', type: 'movie', platform: 'Disney+' },
+          { title: '大英雄天團', type: 'movie', platform: 'Disney+' },
+          { title: '奇異博士(第一集)', type: 'movie', platform: 'Disney+' },
+          { title: '黑豹(第一集)', type: 'movie', platform: 'Disney+' }
+        ]
+      },
+      {
+        id: 'y2k', name: '3. 千禧世代', icon: '💿', maxQuota: 5,
+        items: [
+          { title: '天生一對', type: 'movie', platform: 'Disney+' },
+          { title: '辣媽辣妹', type: 'movie', platform: 'Disney+' },
+          { title: '小姐好白', type: 'movie', platform: 'Netflix / friDay影音' },
+          { title: '辣妹過招', type: 'movie', platform: 'Netflix / friDay影音' },
+          { title: '麻雀變公主', type: 'movie', platform: 'Disney+' },
+          { title: '穿著Prada的惡魔', type: 'movie', platform: 'Disney+' },
+          { title: '玩命關頭：東京甩尾', type: 'movie', platform: 'Netflix / friDay影音' }
+        ]
+      },
+      {
+        id: 'jk', name: '4. 日韓強強', icon: '🎬', maxQuota: 5,
+        items: [
+          { title: '你的名字', type: 'movie', platform: 'Netflix / friDay影音' },
+          { title: '寄生上流', type: 'movie', platform: 'Netflix / friDay影音' },
+          { title: '醜女大翻身', type: 'movie', platform: 'friDay影音' },
+          { title: '與神同行', type: 'movie', platform: 'Netflix / friDay影音' },
+          { title: '苦盡柑來遇見你', type: 'series', platform: 'Netflix' },
+          { title: '請回答1988', type: 'series', platform: 'Netflix' },
+          { title: '非常律師禹英禑', type: 'series', platform: 'Netflix' },
+          { title: '愛的迫降', type: 'series', platform: 'Netflix' },
+          { title: '間諜家家酒', type: 'series', platform: 'Netflix / friDay影音' },
+          { title: '藥師少女的獨白', type: 'series', platform: 'Netflix / friDay影音' }
+        ]
+      },
+      {
+        id: 'tw', name: '5. 我就臺啊', icon: '🏮', maxQuota: 5,
+        items: [
+          { title: '海角七號', type: 'movie', platform: 'Netflix / friDay影音' },
+          { title: '大喜臨門', type: 'movie', platform: 'Netflix / friDay影音' },
+          { title: '角頭', type: 'movie', platform: 'Netflix / friDay影音' },
+          { title: '請問，還有哪裡需要加強', type: 'movie', platform: 'Netflix / friDay影音' },
+          { title: '雙囍', type: 'movie', platform: 'Netflix' },
+          { title: '關於我和鬼變成家人的那件事', type: 'movie', platform: 'Netflix' },
+          { title: '周處除三害', type: 'movie', platform: 'Netflix' },
+          { title: '華燈初上', type: 'series', platform: 'Netflix' },
+          { title: '下一站幸福', type: 'series', platform: 'Netflix' },
+          { title: '犀利人妻', type: 'series', platform: 'Netflix' }
+        ]
+      },
+      {
+        id: 'hp', name: '6. 入學通知', icon: '✉️', maxQuota: 5,
+        items: [
+          { title: '哈利波特：神秘的魔法石', type: 'movie', platform: 'HBO Max' },
+          { title: '哈利波特：消失的密室', type: 'movie', platform: 'HBO Max' },
+          { title: '哈利波特：阿茲卡班的逃犯', type: 'movie', platform: 'HBO Max' },
+          { title: '哈利波特：火盃的考驗', type: 'movie', platform: 'HBO Max' },
+          { title: '哈利波特：鳳凰會的密令', type: 'movie', platform: 'HBO Max' },
+          { title: '哈利波特：混血王子的背叛', type: 'movie', platform: 'HBO Max' },
+          { title: '哈利波特：死神的聖物Ⅰ', type: 'movie', platform: 'HBO Max' },
+          { title: '哈利波特：死神的聖物Ⅱ', type: 'movie', platform: 'HBO Max' },
+          { title: '怪獸與牠們的產地', type: 'movie', platform: 'HBO Max' },
+          { title: '怪獸與葛林戴華德的罪行', type: 'movie', platform: 'HBO Max' },
+          { title: '怪獸與鄧不利多的秘密', type: 'movie', platform: 'HBO Max' }
+        ]
+      },
+      {
+        id: 'conan', name: '7. 南柯一夢', icon: '🔍', maxQuota: 5,
+        items: [
+          { title: '名偵探柯南：引爆摩天樓', type: 'movie', platform: 'Netflix / friDay影音' },
+          { title: '名偵探柯南：第十四號獵物', type: 'movie', platform: 'Netflix / friDay影音' },
+          { title: '名偵探柯南：世紀末的魔術師', type: 'movie', platform: 'Netflix / friDay影音' },
+          { title: '名偵探柯南：瞳孔中的暗殺者', type: 'movie', platform: 'Netflix / friDay影音' },
+          { title: '名偵探柯南：往天國的倒數計時', type: 'movie', platform: 'Netflix / friDay影音' },
+          { title: '名偵探柯南：貝克街的亡靈', type: 'movie', platform: 'Netflix / friDay影音' },
+          { title: '名偵探柯南：迷宮的十字路', type: 'movie', platform: 'Netflix / friDay影音' },
+          { title: '名偵探柯南：銀翼的奇術師', type: 'movie', platform: 'Netflix / friDay影音' },
+          { title: '名偵探柯南：水平線上的陰謀', type: 'movie', platform: 'Netflix / friDay影音' },
+          { title: '名偵探柯南：偵探們的鎮魂歌', type: 'movie', platform: 'Netflix / friDay影音' },
+          { title: '名偵探柯南：紺碧之棺', type: 'movie', platform: 'Netflix / friDay影音' },
+          { title: '名偵探柯南：戰慄的樂譜', type: 'movie', platform: 'Netflix / friDay影音' },
+          { title: '名偵探柯南：漆黑的追蹤者', type: 'movie', platform: 'Netflix / friDay影音' },
+          { title: '名偵探柯南：天空的劫難船', type: 'movie', platform: 'Netflix / friDay影音' },
+          { title: '名偵探柯南：沉默的15分鐘', type: 'movie', platform: 'Netflix / friDay影音' },
+          { title: '名偵探柯南：第11位前鋒', type: 'movie', platform: 'Netflix / friDay影音' },
+          { title: '名偵探柯南：絕海的偵探', type: 'movie', platform: 'Netflix / friDay影音' },
+          { title: '名偵探柯南：異次元的狙擊手', type: 'movie', platform: 'Netflix / friDay影音' },
+          { title: '名偵探柯南：業火的向日葵', type: 'movie', platform: 'Netflix / friDay影音' },
+          { title: '名偵探柯南：純黑的惡夢', type: 'movie', platform: 'Netflix / friDay影音' },
+          { title: '名偵探柯南：唐紅的戀歌', type: 'movie', platform: 'Netflix / friDay影音' },
+          { title: '名偵探柯南：零的執行人', type: 'movie', platform: 'Netflix / friDay影音' },
+          { title: '名偵探柯南：紺青之拳', type: 'movie', platform: 'Netflix / friDay影音' },
+          { title: '名偵探柯南：緋色的彈丸', type: 'movie', platform: 'Netflix / friDay影音' },
+          { title: '名偵探柯南：萬聖節的新娘', type: 'movie', platform: 'Netflix / friDay影音' },
+          { title: '名偵探柯南：黑鐵的魚影', type: 'movie', platform: 'Netflix / friDay影音' },
+          { title: '名偵探柯南：100萬美元的五稜星', type: 'movie', platform: 'Netflix / friDay影音' },
+          { title: '名偵探柯南：獨眼的殘像', type: 'movie', platform: 'Netflix / friDay影音' }
+        ]
+      },
+      {
+        id: 'ghibli', name: '8. 隔壁龍貓', icon: '🍃', maxQuota: 5,
+        items: [
+          { title: '風之谷', type: 'movie', platform: 'Netflix' },
+          { title: '天空之城', type: 'movie', platform: 'Netflix' },
+          { title: '龍貓', type: 'movie', platform: 'Netflix' },
+          { title: '魔女宅急便', type: 'movie', platform: 'Netflix' },
+          { title: '紅豬', type: 'movie', platform: 'Netflix' },
+          { title: '魔法公主', type: 'movie', platform: 'Netflix' },
+          { title: '神隱少女', type: 'movie', platform: 'Netflix' },
+          { title: '霍爾的移動城堡', type: 'movie', platform: 'Netflix' },
+          { title: '崖上的波妞', type: 'movie', platform: 'Netflix' },
+          { title: '風起', type: 'movie', platform: 'Netflix' },
+          { title: '蒼鷺與少年', type: 'movie', platform: 'Netflix' }
+        ]
+      }
+    ];
+
+    let authRole = null;       // 'host' | 'tv' | 'player'
+    let previewView = 'host';  // 'host' | 'observer' | 'teamA' | 'teamB'
+
+    function loadRosterPlayers() {
+      try {
+        const raw = localStorage.getItem(LOBBY_SHARED_KEY_V2) || localStorage.getItem(LOBBY_SHARED_KEY_V1);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          const list = (parsed.players || []).filter(p => (p.team === 'A' || p.team === 'B') && (p.name || p.nickname));
+          if (list.length > 0) {
+            return list.map((p, idx) => ({
+              id: p.id || `${p.team.toLowerCase()}${idx}`,
+              name: p.name || p.nickname,
+              team: p.team
+            }));
+          }
+        }
+      } catch (e) {}
+      return FALLBACK_PLAYERS.map(p => ({ ...p }));
+    }
+
+    function createInitialState() {
+      return {
+        players: loadRosterPlayers().map(p => ({
+          ...p,
+          score: 0,
+          wrongCount: 0,
+          history: [],
+          finished: false,
+          finishReason: null
+        })),
+        turnOrder: [],
+        turnIndex: -1,
+        catUsedCount: Object.fromEntries(CATEGORY_DATA.map(c => [c.id, 0])),
+        usedTitles: [],
+        currentPick: null,
+        drawnTimeText: '--:--',
+        timeDrawn: false,
+        banner: null,
+        allFinished: false
+      };
+    }
+
+    let state = createInitialState();
+
+    function loadAuthFromLobby() {
+      try {
+        const raw = localStorage.getItem(AUTH_KEY_V2) || localStorage.getItem(AUTH_KEY_V1);
+        if (raw) {
+          const m = JSON.parse(raw);
+          const role = m.authRole || m.role;
+          if (role) {
+            authRole = role;
+            previewView = role === 'host' ? 'host' : (role === 'tv' ? 'observer' : 'teamA');
+            return true;
+          }
+        }
+      } catch (e) {}
+      return false;
+    }
+
+    function saveAuth(role) {
+      authRole = role;
+      previewView = role === 'host' ? 'host' : (role === 'tv' ? 'observer' : 'teamA');
+      try {
+        localStorage.setItem(AUTH_KEY_V2, JSON.stringify({ unlocked: true, authRole: role }));
+        localStorage.setItem(AUTH_KEY_V1, JSON.stringify({ role }));
+      } catch (e) {}
+    }
+
+    function submitPasscode() {
+      const code = document.getElementById('auth-pw-input').value.trim();
+      const err = document.getElementById('auth-pw-err');
+      if (code === '0113host') { err.classList.add('hidden'); saveAuth('host'); initApp(); }
+      else if (code === '0113tv') { err.classList.add('hidden'); saveAuth('tv'); initApp(); }
+      else if (code === '0113') { err.classList.add('hidden'); saveAuth('player'); initApp(); }
+      else { err.classList.remove('hidden'); }
+    }
+
+    function logoutGame9() {
+      try {
+        localStorage.removeItem(AUTH_KEY_V2);
+        localStorage.removeItem(AUTH_KEY_V1);
+      } catch (e) {}
+      authRole = null;
+      document.getElementById('auth-pw-input').value = '';
+      document.getElementById('screen-game').classList.add('hidden');
+      document.getElementById('screen-auth').classList.remove('hidden');
+    }
+
+    function initApp() {
+      document.getElementById('screen-auth').classList.add('hidden');
+      document.getElementById('screen-game').classList.remove('hidden');
+      loadState();
+      renderAll();
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STATE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && Array.isArray(parsed.players)) {
+            state = { ...createInitialState(), ...parsed };
+            state.players = state.players.map(pl => ({
+              ...pl,
+              history: Array.isArray(pl.history) ? pl.history : [],
+              wrongCount: typeof pl.wrongCount === 'number'
+                ? pl.wrongCount
+                : (Array.isArray(pl.history) ? pl.history.filter(h => !h).length : 0),
+              finishReason: pl.finishReason || null
+            }));
+          }
+        }
+      } catch (e) {}
+    }
+
+    function saveAndBroadcast() {
+      try { localStorage.setItem(STATE_KEY, JSON.stringify(state)); } catch (e) {}
+      if (syncChannel) { try { syncChannel.postMessage(state); } catch (e) {} }
+      renderAll();
+    }
+
+    if (syncChannel) {
+      syncChannel.addEventListener('message', (e) => {
+        if (e.data) { state = { ...createInitialState(), ...e.data }; renderAll(); }
+      });
+    }
+    window.addEventListener('storage', (e) => {
+      if (e.key === STATE_KEY && e.newValue) {
+        try { state = { ...createInitialState(), ...JSON.parse(e.newValue) }; renderAll(); } catch (err) {}
+      }
+    });
+
+    function showToast(msg) {
+      const box = document.getElementById('toast-box');
+      const el = document.createElement('div');
+      el.className = 'seal-pop pointer-events-auto px-4 py-2 rounded-xl border border-[#b8860b] bg-[#fbf5e4] text-[#2c1e16] shadow-lg text-xs sm:text-sm font-bold';
+      el.textContent = msg;
+      box.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transition = 'opacity 0.25s ease';
+        setTimeout(() => el.remove(), 260);
+      }, 2400);
+    }
+
+    function getEffectiveView() {
+      if (authRole === 'host') return previewView;
+      if (authRole === 'tv') return 'observer';
+      return 'teamA';
+    }
+
+    function setPreviewView(view) {
+      if (authRole !== 'host') return;
+      previewView = view;
+      renderAll();
+    }
+
+    function getTeamScore(team) {
+      return state.players.filter(p => p.team === team).reduce((sum, p) => sum + p.score, 0);
+    }
+
+    function getCurrentPlayer() {
+      if (state.turnIndex < 0 || state.turnIndex >= state.turnOrder.length) return null;
+      const pid = state.turnOrder[state.turnIndex];
+      return state.players.find(p => p.id === pid) || null;
+    }
+
+    function openSummaryModal() {
+      const scoreA = getTeamScore('A');
+      const scoreB = getTeamScore('B');
+      document.getElementById('sum-score-a').textContent = scoreA;
+      document.getElementById('sum-score-b').textContent = scoreB;
+      document.getElementById('summary-winner-text').textContent =
+        scoreA > scoreB ? '🎉 赤獅隊（A 隊）獲勝！成功佔領第 9 格！' :
+        scoreB > scoreA ? '🎉 銀蛇隊（B 隊）獲勝！成功佔領第 9 格！' :
+        '🤝 雙方平手！共同佔領第 9 格！';
+      document.getElementById('summary-modal').classList.remove('hidden');
+    }
+    function closeSummaryModal() {
+      document.getElementById('summary-modal').classList.add('hidden');
+    }
+
+    function pickRandomStarter() {
+      if (authRole !== 'host') return;
+      const startTeam = Math.random() < 0.5 ? 'A' : 'B';
+      const otherTeam = startTeam === 'A' ? 'B' : 'A';
+      const shuffle = (arr) => [...arr].sort(() => Math.random() - 0.5);
+      const listStart = shuffle(state.players.filter(p => p.team === startTeam));
+      const listOther = shuffle(state.players.filter(p => p.team === otherTeam));
+
+      state.turnOrder = [];
+      for (let i = 0; i < Math.max(listStart.length, listOther.length); i++) {
+        if (listStart[i]) state.turnOrder.push(listStart[i].id);
+        if (listOther[i]) state.turnOrder.push(listOther[i].id);
+      }
+      state.turnIndex = 0;
+      state.currentPick = null;
+      state.drawnTimeText = '--:--';
+      state.timeDrawn = false;
+      state.banner = null;
+      state.allFinished = false;
+
+      const p = getCurrentPlayer();
+      showToast(`🎲 已隨機指定起始玩家：${p.name}（${p.team === 'A' ? '赤獅隊' : '銀蛇隊'}）！`);
+      saveAndBroadcast();
+    }
+
+    function moveToNextPlayer() {
+      state.currentPick = null;
+      state.drawnTimeText = '--:--';
+      state.timeDrawn = false;
+      if (state.turnOrder.length === 0) return;
+
+      for (let step = 1; step <= state.turnOrder.length; step++) {
+        const nextIdx = (state.turnIndex + step) % state.turnOrder.length;
+        const nextP = state.players.find(p => p.id === state.turnOrder[nextIdx]);
+        if (nextP && !nextP.finished) {
+          state.turnIndex = nextIdx;
+          return;
+        }
+      }
+      state.allFinished = true;
+      state.banner = {
+        title: '🏁 全員挑戰完畢！',
+        sub: `赤獅隊總分 ${getTeamScore('A')} 分 vs 銀蛇隊總分 ${getTeamScore('B')} 分`
+      };
+      openSummaryModal();
+    }
+
+    function nextChallengerManual() {
+      if (authRole !== 'host') return;
+      if (state.turnOrder.length === 0) { showToast('請先隨機指定起始玩家'); return; }
+      moveToNextPlayer();
+      const p = getCurrentPlayer();
+      if (p && !state.allFinished) showToast(`已切換至下一位：${p.name}`);
+      saveAndBroadcast();
+    }
+
+    function selectCategory(catId) {
+      const p = getCurrentPlayer();
+      if (!p || p.finished || state.currentPick) return;
+      const cat = CATEGORY_DATA.find(c => c.id === catId);
+      if (!cat || state.catUsedCount[catId] >= cat.maxQuota) return;
+      const available = cat.items.filter(item => !state.usedTitles.includes(item.title));
+      if (available.length === 0) return;
+
+      const chosen = available[Math.floor(Math.random() * available.length)];
+      state.catUsedCount[catId]++;
+      state.usedTitles.push(chosen.title);
+      state.currentPick = {
+        catId: cat.id,
+        catName: cat.name,
+        title: chosen.title,
+        type: chosen.type,
+        platform: chosen.platform
+      };
+      state.drawnTimeText = '--:--';
+      state.timeDrawn = false;
+      state.banner = null;
+
+      showToast(`已從「${cat.name}」抽出作品！請接著抽取定格時間`);
+      saveAndBroadcast();
+    }
+
+    function drawRandomTimestamp() {
+      if (!state.currentPick) return;
+      const maxSeconds = state.currentPick.type === 'series' ? (30 * 60) : (120 * 60);
+      const sec = Math.floor(Math.random() * (maxSeconds + 1));
+      state.drawnTimeText = `${String(Math.floor(sec / 60)).padStart(2, '0')}:${String(sec % 60).padStart(2, '0')}`;
+      state.timeDrawn = true;
+      showToast(`🎬 定格時間已抽出：${state.drawnTimeText}`);
+      saveAndBroadcast();
+    }
+
+    function judgeResult(isCorrect) {
+      if (authRole !== 'host') return;
+      const p = getCurrentPlayer();
+      if (!p || !state.currentPick) return;
+
+      const answeredTitle = state.currentPick.title;
+      const attemptNo = p.history.length + 1;
+      p.history.push(isCorrect);
+
+      if (isCorrect) {
+        p.score += POINTS_PER_CORRECT;
+        if (p.history.length >= MAX_QUESTIONS) {
+          p.finished = true; p.finishReason = 'max_q';
+          state.banner = {
+            title: `🏆 5 題完成！${p.name} 挑戰結束`,
+            sub: `正解：《${answeredTitle}》・個人累積 +${p.score} 分（錯 ${p.wrongCount}/${MAX_WRONG}），已自動切換下一位`
+          };
+          moveToNextPlayer();
+        } else {
+          state.banner = {
+            title: `✅ ${p.name} 第 ${attemptNo} 題猜對！（+${POINTS_PER_CORRECT}分）`,
+            sub: `正解：《${answeredTitle}》・請繼續挑戰第 ${p.history.length + 1} / ${MAX_QUESTIONS} 題（累計錯 ${p.wrongCount}/${MAX_WRONG}）`
+          };
+          state.currentPick = null; state.drawnTimeText = '--:--'; state.timeDrawn = false;
+        }
+      } else {
+        p.wrongCount += 1;
+        if (p.wrongCount >= MAX_WRONG) {
+          p.finished = true; p.finishReason = 'max_wrong';
+          state.banner = {
+            title: `🚫 累計錯 3 題，挑戰結束（${p.name}）`,
+            sub: `正解：《${answeredTitle}》・個人累積 +${p.score} 分（已完成 ${p.history.length}/${MAX_QUESTIONS} 題），已自動切換下一位`
+          };
+          moveToNextPlayer();
+        } else if (p.history.length >= MAX_QUESTIONS) {
+          p.finished = true; p.finishReason = 'max_q';
+          state.banner = {
+            title: `🏆 5 題完成！${p.name} 挑戰結束`,
+            sub: `正解：《${answeredTitle}》・個人累積 +${p.score} 分（累計錯 ${p.wrongCount}/${MAX_WRONG}），已自動切換下一位`
+          };
+          moveToNextPlayer();
+        } else {
+          state.banner = {
+            title: `❌ ${p.name} 第 ${attemptNo} 題猜錯（累計錯 ${p.wrongCount}/${MAX_WRONG}）`,
+            sub: `正解：《${answeredTitle}》・還有機會！請繼續挑戰第 ${p.history.length + 1} / ${MAX_QUESTIONS} 題`
+          };
+          state.currentPick = null; state.drawnTimeText = '--:--'; state.timeDrawn = false;
+        }
+      }
+
+      saveAndBroadcast();
+    }
+
+    function resetGame() {
+      if (authRole !== 'host') return;
+      closeSummaryModal();
+      state = createInitialState();
+      showToast('🔄 已重置第 9 關所有紀錄與題庫！');
+      saveAndBroadcast();
+    }
+
+    function renderAll() {
+      const view = getEffectiveView();
+      const isHost = view === 'host';
+      const p = getCurrentPlayer();
+
+      const scoreA = getTeamScore('A');
+      const scoreB = getTeamScore('B');
+      document.getElementById('header-score-a').textContent = scoreA;
+      document.getElementById('header-score-b').textContent = scoreB;
+      document.getElementById('board-score-a').textContent = scoreA;
+      document.getElementById('board-score-b').textContent = scoreB;
+
+      document.getElementById('host-switcher-bar').classList.toggle('hidden', authRole !== 'host');
+      document.getElementById('btn-logout').classList.toggle('hidden', !authRole);
+      if (authRole === 'host') {
+        ['host', 'observer', 'teamA', 'teamB'].forEach(r => {
+          const b = document.getElementById(`role-btn-${r}`);
+          b.className = view === r
+            ? 'px-2.5 py-1.5 rounded-lg text-[11px] sm:text-xs font-bold bg-[#2c1e16] text-[#f4ebd0] shadow-sm cursor-pointer'
+            : 'px-2.5 py-1.5 rounded-lg text-[11px] sm:text-xs font-bold text-[#5c4532] hover:text-[#2c1e16] cursor-pointer';
+        });
+      }
+
+      document.getElementById('host-top-controls').classList.toggle('hidden', !isHost);
+      document.getElementById('host-judge-bar').classList.toggle('hidden', !isHost);
+
+      const badgeEl = document.getElementById('current-player-badge');
+      const nameEl = document.getElementById('current-player-name');
+      const progEl = document.getElementById('current-player-progress');
+      if (!p) {
+        badgeEl.textContent = '🎲';
+        badgeEl.className = 'w-14 h-14 rounded-full border-2 border-[#b8860b] bg-[#fbf5e4] flex items-center justify-center text-2xl font-black shadow-md shrink-0';
+        nameEl.textContent = '尚未指定起始玩家';
+        progEl.textContent = '請主持人點擊「🎲 隨機指定起始玩家」開始輪流挑戰';
+      } else {
+        const isA = p.team === 'A';
+        badgeEl.textContent = isA ? '🦁' : '🐍';
+        badgeEl.className = `w-14 h-14 rounded-full border-4 ${isA ? 'border-[#740001]' : 'border-[#1a472a]'} bg-[#fbf5e4] flex items-center justify-center text-2xl font-black shadow-md shrink-0`;
+        nameEl.textContent = `${p.name}（${isA ? '赤獅隊' : '銀蛇隊'}）`;
+        progEl.textContent = `目前第 ${Math.min(p.history.length + 1, MAX_QUESTIONS)} / ${MAX_QUESTIONS} 題・累計錯 ${p.wrongCount}/${MAX_WRONG}・個人累積 ${p.score} 分`;
+      }
+
+      const bannerEl = document.getElementById('status-banner');
+      if (state.banner) {
+        document.getElementById('status-banner-title').textContent = state.banner.title;
+        document.getElementById('status-banner-sub').textContent = state.banner.sub;
+        bannerEl.classList.remove('hidden');
+      } else {
+        bannerEl.classList.add('hidden');
+      }
+
+      document.getElementById('stage-time-display').textContent = state.drawnTimeText;
+      if (state.currentPick) {
+        const isSeries = state.currentPick.type === 'series';
+        document.getElementById('stage-cat-pill').textContent = state.currentPick.catName;
+        document.getElementById('stage-type-pill').textContent = isSeries
+          ? '類型：影集（第1集・上限 30:00）'
+          : '類型：電影（上限 120:00）';
+        document.getElementById('host-movie-title').textContent = state.currentPick.title;
+        document.getElementById('host-movie-platform').textContent = `📺 可播平台：${state.currentPick.platform || '—'}`;
+        document.getElementById('host-movie-limit').textContent = isSeries
+          ? '影集（播第1集）・隨機抽籤上限 30 分 00 秒'
+          : '電影・隨機抽籤上限 120 分 00 秒';
+      } else {
+        document.getElementById('stage-cat-pill').textContent = '等待選擇分類';
+        document.getElementById('stage-type-pill').textContent = '類型：未抽出';
+        document.getElementById('host-movie-title').textContent = '—';
+        document.getElementById('host-movie-platform').textContent = '📺 可播平台：—';
+        document.getElementById('host-movie-limit').textContent = '請先選擇下方任一分類抽出作品';
+      }
+
+      document.getElementById('host-secret-title-box').classList.toggle('hidden', !isHost);
+      document.getElementById('public-secret-hint').classList.toggle('hidden', isHost);
+
+      document.getElementById('btn-draw-time').disabled = !state.currentPick;
+      document.getElementById('btn-judge-correct').disabled = !(isHost && state.currentPick && state.timeDrawn);
+      document.getElementById('btn-judge-wrong').disabled = !(isHost && state.currentPick && state.timeDrawn);
+
+      const totalUsed = Object.values(state.catUsedCount).reduce((a, b) => a + b, 0);
+      document.getElementById('category-hint-text').textContent = `已使用題數：${totalUsed} / 40`;
+
+      document.getElementById('category-grid').innerHTML = CATEGORY_DATA.map(cat => {
+        const used = state.catUsedCount[cat.id];
+        const remain = cat.maxQuota - used;
+        const closed = remain <= 0;
+        const disabled = closed || !p || p.finished || Boolean(state.currentPick);
+        return `
+          <button onclick="selectCategory('${cat.id}')" ${disabled ? 'disabled' : ''}
+            class="p-3.5 rounded-xl border-2 text-left transition ${
+              closed
+                ? 'bg-[#e3d3ae]/65 border-[#8b6914]/35 text-[#7c613a] grayscale cursor-not-allowed'
+                : 'bg-[#fbf5e4] border-[#b8860b] hover:bg-[#f0e2be] text-[#2c1e16] shadow-sm cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed'
+            }">
+            <div class="flex items-center justify-between mb-1">
+              <span class="text-xl">${cat.icon}</span>
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-black ${
+                closed ? 'bg-[#740001]/15 text-[#740001]' : 'bg-[#eadcb8] text-[#5c4532]'
+              }">
+                ${closed ? '已關閉' : `剩 ${remain}/${cat.maxQuota}`}
+              </span>
+            </div>
+            <div class="text-sm font-black truncate">${cat.name}</div>
+            <div class="text-[10px] text-[#5c4532] mt-0.5">片庫共 ${cat.items.length} 部</div>
+          </button>
+        `;
+      }).join('');
+
+      const renderLedger = (team) => state.players
+        .filter(pl => pl.team === team)
+        .map(pl => {
+          const isCurrent = p && p.id === pl.id && !pl.finished;
+          const badges = Array.from({ length: MAX_QUESTIONS }, (_, idx) => {
+            if (idx >= pl.history.length) {
+              return `<span class="w-5 h-5 rounded-full border border-[#b8860b]/40 bg-white/70 inline-flex items-center justify-center text-[10px] text-[#8b6914]">${idx + 1}</span>`;
+            }
+            return pl.history[idx]
+              ? `<span class="w-5 h-5 rounded-full bg-[#1a472a] text-white inline-flex items-center justify-center text-[10px] font-bold">✓</span>`
+              : `<span class="w-5 h-5 rounded-full bg-[#740001] text-white inline-flex items-center justify-center text-[10px] font-bold">✕</span>`;
+          }).join('');
+
+          const wrongBadgeCls = pl.wrongCount >= MAX_WRONG
+            ? 'bg-[#740001] text-white'
+            : pl.wrongCount > 0
+              ? 'bg-[#f8e2e2] text-[#740001] border border-[#740001]/40'
+              : 'bg-[#eadcb8] text-[#5c4532]';
+
+          const statusTag = isCurrent
+            ? '<span class="text-[10px] px-1.5 py-0.5 rounded bg-[#b8860b] text-white">挑戰中</span>'
+            : pl.finished
+              ? (pl.finishReason === 'max_wrong'
+                ? '<span class="text-[10px] px-1.5 py-0.5 rounded bg-[#740001]/15 text-[#740001] font-bold">已出局</span>'
+                : '<span class="text-[10px] px-1.5 py-0.5 rounded bg-[#1a472a]/15 text-[#1a472a] font-bold">已完成</span>')
+              : '';
+
+          return `
+            <div class="p-2.5 rounded-xl border ${
+              isCurrent
+                ? (team === 'A' ? 'bg-[#f7ebeb] border-2 border-[#740001]' : 'bg-[#eaf1ee] border-2 border-[#1a472a]')
+                : 'bg-[#fbf5e4] border-[#b8860b]/40'
+            } flex items-center justify-between gap-2">
+              <div class="min-w-0">
+                <div class="text-xs sm:text-sm font-black text-[#2c1e16] flex flex-wrap items-center gap-1.5">
+                  <span>${pl.name}</span>
+                  ${statusTag}
+                  <span class="text-[10px] px-1.5 py-0.5 rounded-full font-bold ${wrongBadgeCls}">錯 ${pl.wrongCount}/${MAX_WRONG}</span>
+                </div>
+                <div class="flex items-center gap-1 mt-1">${badges}</div>
+              </div>
+              <div class="text-right shrink-0">
+                <div class="text-[10px] text-[#5c4532] font-bold">第 ${pl.history.length}/${MAX_QUESTIONS} 題</div>
+                <div class="font-cinzel text-lg font-black text-[#2c1e16]">${pl.score} 分</div>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+      document.getElementById('ledger-a').innerHTML = renderLedger('A');
+      document.getElementById('ledger-b').innerHTML = renderLedger('B');
+    }
+
+    document.getElementById('auth-pw-input').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') submitPasscode();
+    });
+
+    window.addEventListener('load', () => {
+      if (loadAuthFromLobby()) {
+        initApp();
+      } else {
+        document.getElementById('screen-auth').classList.remove('hidden');
+      }
+    });
+  </script>
+</body>
+</html>
