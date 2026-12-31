@@ -236,11 +236,17 @@
     const channel = typeof BroadcastChannel !== "undefined" ? new BroadcastChannel("magic_war_lobby") : null;
 
     let auth = { unlocked: false, authRole: null, previewView: "host", playerId: null, nickname: "", team: null };
+    window.auth = auth;
+
     let shared = {
       players: [],
       cells: Array(9).fill(null),
-      unlockedGames: Array(9).fill(false) // 預設全部上鎖，須由主持人開放
+      unlockedGames: Array(9).fill(false)
     };
+
+    function syncWindowAuth() {
+      window.auth = auth;
+    }
 
     function loadAll() {
       try {
@@ -276,12 +282,14 @@
           }
         }
       } catch (e) {}
+      syncWindowAuth();
     }
 
     function saveAuth() {
       const v2 = { unlocked: auth.unlocked, authRole: auth.authRole, playerId: auth.playerId, nickname: auth.nickname, team: auth.team };
       const v1 = { role: auth.authRole, nickname: auth.nickname, team: auth.team || "A" };
       try { localStorage.setItem(AUTH_KEY_V2, JSON.stringify(v2)); localStorage.setItem(AUTH_KEY_V1, JSON.stringify(v1)); } catch (e) {}
+      syncWindowAuth();
     }
 
     function saveSharedAndBroadcast() {
@@ -341,13 +349,21 @@
     function logout() {
       try { localStorage.removeItem(AUTH_KEY_V2); localStorage.removeItem(AUTH_KEY_V1); } catch (e) {}
       auth = { unlocked: false, authRole: null, previewView: "host", playerId: null, nickname: "", team: null };
+      syncWindowAuth();
       document.getElementById("pwInput").value = ""; document.getElementById("nickInput").value = "";
       document.getElementById("nickWrap").classList.add("hidden"); document.getElementById("loginErr").textContent = "";
       document.getElementById("mainApp").classList.add("hidden"); document.getElementById("loginGate").classList.remove("hidden");
     }
 
-    function initApp() { document.getElementById("loginGate").classList.add("hidden"); document.getElementById("mainApp").classList.remove("hidden"); render(); }
-    function switchView(v) { if (auth.authRole !== "host") return; auth.previewView = v; render(); }
+    function initApp() {
+      syncWindowAuth();
+      document.getElementById("loginGate").classList.add("hidden");
+      document.getElementById("mainApp").classList.remove("hidden");
+      render();
+    }
+    window.initApp = initApp;
+
+    function switchView(v) { if (auth.authRole !== "host") return; auth.previewView = v; syncWindowAuth(); render(); }
 
     function toggleGameUnlock(idx) {
       if (auth.authRole !== "host") return;
@@ -499,49 +515,155 @@
     if (auth.unlocked) initApp();
     else document.getElementById("loginGate").classList.remove("hidden");
   </script>
-<script type="module">
-  import {
-    getRoomId,
-    getRole,
-    subscribeRoom,
-    hostUpdateRoom,
-    resetRoom,
-    claimBuzzer
-  } from "./firebase-sync.js";
 
-  const roomId = getRoomId();
-  const role = getRole();
+  <script type="module">
+    import {
+      getRoomId,
+      getRole,
+      getPlayerId,
+      saveProfile,
+      loadProfile,
+      clearProfile,
+      buildRoomUrl,
+      navigateRoom,
+      subscribeRoom,
+      hostUpdateRoom,
+      updateScores,
+      resetRoom,
+      claimBuzzer
+    } from "./firebase-sync.js";
 
-  window.MagicSync = {
-    roomId,
-    role,
-    hostUpdateRoom,
-    resetRoom,
-    claimBuzzer
-  };
+    const roomId = getRoomId();
+    const role = getRole();
+    const playerId = getPlayerId();
 
-  function showLobbyUI(state) {
-    console.log("[MagicSync] 大廳同步通知，目前身分：", role, "狀態：", state);
-  }
+    window.MagicSync = {
+      roomId,
+      role,
+      playerId,
+      saveProfile,
+      loadProfile,
+      clearProfile,
+      buildRoomUrl,
+      navigateRoom,
+      hostUpdateRoom,
+      updateScores,
+      resetRoom,
+      claimBuzzer
+    };
 
-  window.onPasscodeSuccess = async function (enteredRole = role) {
-    showLobbyUI({ stage: "lobby", enteredRole });
+    function applyScoresToDOM(scores) {
+      const scoreA = Number(scores?.A ?? 0);
+      const scoreB = Number(scores?.B ?? 0);
 
-    if (enteredRole === "host") {
-      await hostUpdateRoom({
-        unlocked: true,
-        stage: "lobby",
-        unlockedBy: "host"
+      const elA = document.getElementById("cellsA");
+      const elB = document.getElementById("cellsB");
+
+      if (elA) elA.textContent = `${scoreA} 格`;
+      if (elB) elB.textContent = `${scoreB} 格`;
+
+      if (typeof window.onScoresSync === "function") {
+        window.onScoresSync({ A: scoreA, B: scoreB });
+      }
+    }
+
+    window.enterGameRoom = async function (page, stageName) {
+      const currentRole = window.auth?.authRole || role;
+      const targetStage = stageName || page.replace(/\.html.*$/i, "").split("/").pop();
+      if (currentRole === "host") {
+        await hostUpdateRoom({
+          unlocked: true,
+          stage: targetStage
+        });
+      }
+      navigateRoom(page, currentRole);
+    };
+
+    window.returnToLobbyRoom = async function () {
+      const currentRole = window.auth?.authRole || role;
+      if (currentRole === "host") {
+        await hostUpdateRoom({
+          unlocked: true,
+          stage: "lobby"
+        });
+      }
+      navigateRoom("index.html", currentRole);
+    };
+
+    document.addEventListener("click", (e) => {
+      const link = e.target.closest("a[href]");
+      if (!link) return;
+      const href = link.getAttribute("href") || "";
+      const match = href.match(/^(?:\.\/)?(game[1-9]\.html)(?:\?.*)?$/i);
+      if (!match) return;
+
+      e.preventDefault();
+      const page = match[1];
+      const stageName = page.replace(/\.html$/i, "").toLowerCase();
+      window.enterGameRoom(page, stageName);
+    });
+
+    function showLobbyUI(state) {
+      const loginGate = document.getElementById("loginGate");
+      const mainApp = document.getElementById("mainApp");
+      if (loginGate) loginGate.classList.add("hidden");
+      if (mainApp) mainApp.classList.remove("hidden");
+      if (typeof window.initApp === "function" && !window.__magicLobbyInited) {
+        window.__magicLobbyInited = true;
+        window.initApp();
+      }
+      console.log("[MagicSync] 大廳同步通知", { role, state });
+    }
+
+    window.onPasscodeSuccess = async function (enteredRole = role) {
+      const saved = loadProfile(enteredRole, playerId, roomId);
+      saveProfile({
+        role: enteredRole,
+        playerId,
+        nickname: window.auth?.nickname || saved?.nickname,
+        team: window.auth?.team || saved?.team || "A"
       });
-    }
-  };
 
-  subscribeRoom((state) => {
-    console.log("[MagicSync] 房間狀態更新：", state);
-    if (!state) return;
+      showLobbyUI({ stage: "lobby", enteredRole });
 
-    if (state.unlocked && state.stage === "lobby" && role !== "host") {
-      console.log("[MagicSync] 房間已解鎖，可準備進入大廳");
-    }
-  });
-</script>
+      if (enteredRole === "host") {
+        await hostUpdateRoom({
+          unlocked: true,
+          stage: "lobby",
+          unlockedBy: "host"
+        });
+      }
+    };
+
+    let lastStage = null;
+    let isFirstSnapshot = true;
+
+    subscribeRoom((state) => {
+      if (!state) return;
+
+      applyScoresToDOM(state.scores);
+
+      const nextStage = state.stage || "lobby";
+      const stageChanged = !isFirstSnapshot && lastStage !== null && nextStage !== lastStage;
+      lastStage = nextStage;
+      isFirstSnapshot = false;
+
+      if (state.unlocked && nextStage === "lobby") {
+        showLobbyUI(state);
+      }
+
+      const currentRole = window.auth?.authRole || role;
+      if (stageChanged && currentRole !== "host") {
+        if (/^game[1-9]$/i.test(nextStage)) {
+          const targetPage = `${nextStage.toLowerCase()}.html`;
+          if (!window.location.pathname.toLowerCase().endsWith(targetPage)) {
+            navigateRoom(targetPage, currentRole);
+          }
+        } else if (nextStage === "lobby" && !window.location.pathname.toLowerCase().endsWith("index.html")) {
+          navigateRoom("index.html", currentRole);
+        }
+      }
+    });
+  </script>
+</body>
+</html>
