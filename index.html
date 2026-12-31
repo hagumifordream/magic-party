@@ -153,6 +153,7 @@
           <button onclick="switchView('host')" id="swHost">主持人視角</button>
           <button onclick="switchView('tv')" id="swTv">大螢幕旁觀</button>
           <button onclick="switchView('player')" id="swPlayer">玩家手機</button>
+          <button class="btn btn-sm btn-primary" onclick="recallAllToLobby()">📢 召喚所有人回大廳</button>
           <button class="btn btn-sm btn-danger" onclick="logout()">登出重設身分</button>
         </div>
       </div>
@@ -233,16 +234,23 @@
     const SHARED_KEY_V2 = "magic_war_shared_v2";
     const INDEX_KEY_V1 = "magic_war_index_state";
 
-    // 每台裝置各自記住自己的身分（不預設、不靠改網址）
     let auth = { unlocked: false, authRole: null, previewView: "host", playerId: null, nickname: "", team: null };
     window.auth = auth;
 
-    // 所有人共用的即時賽況（同步至 Firebase rooms/default-room/lobby）
     let shared = {
       players: [],
       cells: Array(9).fill(null),
       unlockedGames: Array(9).fill(false)
     };
+
+    function normalizeArray9(arr, fallback) {
+      const out = Array(9).fill(fallback);
+      if (!arr) return out;
+      for (let i = 0; i < 9; i++) {
+        out[i] = arr[i] !== undefined ? arr[i] : fallback;
+      }
+      return out;
+    }
 
     function syncWindowAuth() {
       window.auth = auth;
@@ -269,10 +277,8 @@
         if (sRaw) {
           const s = JSON.parse(sRaw);
           if (Array.isArray(s.players)) shared.players = s.players;
-          if (Array.isArray(s.cells) && s.cells.length === 9) shared.cells = s.cells;
-          if (Array.isArray(s.unlockedGames) && s.unlockedGames.length === 9) {
-            shared.unlockedGames = s.unlockedGames.map(Boolean);
-          }
+          if (s.cells) shared.cells = normalizeArray9(s.cells, null);
+          if (s.unlockedGames) shared.unlockedGames = normalizeArray9(s.unlockedGames, false).map(Boolean);
         }
       } catch (e) {}
       syncWindowAuth();
@@ -287,13 +293,12 @@
 
     function saveSharedAndBroadcast() {
       shared.players = (shared.players || []).map(p => ({ ...p, name: p.name || p.nickname, nickname: p.nickname || p.name }));
-      if (!Array.isArray(shared.unlockedGames) || shared.unlockedGames.length !== 9) {
-        shared.unlockedGames = Array(9).fill(false);
-      }
+      shared.cells = normalizeArray9(shared.cells, null);
+      shared.unlockedGames = normalizeArray9(shared.unlockedGames, false).map(Boolean);
+
       const payload = JSON.stringify(shared);
       try { localStorage.setItem(SHARED_KEY_V2, payload); localStorage.setItem(INDEX_KEY_V1, payload); } catch (e) {}
 
-      // 同步寫入 Firebase，讓主持人手機、電腦 TV、10 位玩家手機即時一致
       if (window.MagicSync && window.MagicSync.hostUpdateRoom) {
         const cellsA = shared.cells.filter(c => c === "A" || c === "TIE").length;
         const cellsB = shared.cells.filter(c => c === "B" || c === "TIE").length;
@@ -305,16 +310,11 @@
       render();
     }
 
-    // 接收來自 Firebase 的即時賽況更新
     window.onLobbyRemoteSync = function (remoteLobby) {
       if (!remoteLobby) return;
       shared.players = Array.isArray(remoteLobby.players) ? remoteLobby.players : [];
-      shared.cells = (Array.isArray(remoteLobby.cells) && remoteLobby.cells.length === 9)
-        ? remoteLobby.cells
-        : Array(9).fill(null);
-      shared.unlockedGames = (Array.isArray(remoteLobby.unlockedGames) && remoteLobby.unlockedGames.length === 9)
-        ? remoteLobby.unlockedGames.map(Boolean)
-        : Array(9).fill(false);
+      shared.cells = normalizeArray9(remoteLobby.cells, null);
+      shared.unlockedGames = normalizeArray9(remoteLobby.unlockedGames, false).map(Boolean);
 
       const payload = JSON.stringify(shared);
       try { localStorage.setItem(SHARED_KEY_V2, payload); localStorage.setItem(INDEX_KEY_V1, payload); } catch (e) {}
@@ -376,28 +376,37 @@
 
     function switchView(v) { if (auth.authRole !== "host") return; auth.previewView = v; syncWindowAuth(); render(); }
 
-    function toggleGameUnlock(idx) {
+    window.recallAllToLobby = function () {
       if (auth.authRole !== "host") return;
+      if (window.MagicSync && window.MagicSync.hostUpdateRoom) {
+        window.MagicSync.hostUpdateRoom({ stage: "lobby" });
+      }
+    };
+
+    window.toggleGameUnlock = function (idx) {
+      if (auth.authRole !== "host") return;
+      shared.unlockedGames = normalizeArray9(shared.unlockedGames, false).map(Boolean);
       shared.unlockedGames[idx] = !shared.unlockedGames[idx];
       saveSharedAndBroadcast();
-    }
-    function setAllUnlocked(flag) {
+    };
+    window.setAllUnlocked = function (flag) {
       if (auth.authRole !== "host") return;
       shared.unlockedGames = Array(9).fill(Boolean(flag));
       saveSharedAndBroadcast();
-    }
-    function setCellOwner(idx, owner) {
+    };
+    window.setCellOwner = function (idx, owner) {
       if (auth.authRole !== "host") return;
+      shared.cells = normalizeArray9(shared.cells, null);
       shared.cells[idx] = owner;
       saveSharedAndBroadcast();
-    }
-    function resetAllCells() {
+    };
+    window.resetAllCells = function () {
       if (auth.authRole !== "host") return;
       if (!confirm("確定要清空所有九宮格的佔領紀錄並重新上鎖嗎？")) return;
       shared.cells = Array(9).fill(null);
       shared.unlockedGames = Array(9).fill(false);
       saveSharedAndBroadcast();
-    }
+    };
 
     function addPlayerManual() {
       const inp = document.getElementById("addNameInput"); const name = inp.value.trim(); if (!name) return;
@@ -474,12 +483,12 @@
         const openTag = unlocked ? "🟢 已開放" : "🔒 未開放";
         const ctrl = isHost ? `
           <div class="cell-controls">
-            <button class="btn btn-sm ${unlocked ? "btn-success" : ""}" onclick="toggleGameUnlock(${idx})">${openTag}</button>
+            <button type="button" class="btn btn-sm ${unlocked ? "btn-success" : ""}" onclick="toggleGameUnlock(${idx})">${openTag}</button>
             <a href="${g.file}" class="btn btn-primary btn-sm">進入關卡</a>
-            <button class="btn btn-danger btn-sm" onclick="setCellOwner(${idx}, 'A')">A</button>
-            <button class="btn btn-success btn-sm" onclick="setCellOwner(${idx}, 'B')">B</button>
-            <button class="btn btn-sm" onclick="setCellOwner(${idx}, 'TIE')">平</button>
-            <button class="btn btn-sm" onclick="setCellOwner(${idx}, null)">清</button>
+            <button type="button" class="btn btn-danger btn-sm" onclick="setCellOwner(${idx}, 'A')">A</button>
+            <button type="button" class="btn btn-success btn-sm" onclick="setCellOwner(${idx}, 'B')">B</button>
+            <button type="button" class="btn btn-sm" onclick="setCellOwner(${idx}, 'TIE')">平</button>
+            <button type="button" class="btn btn-sm" onclick="setCellOwner(${idx}, null)">清</button>
           </div>
         ` : unlocked ? `
           <div class="cell-controls">
@@ -511,10 +520,10 @@
           <div class="player-chip">
             <span><strong>${p.name}</strong> ${p.mvp ? `⭐${p.mvp}` : ""}</span>
             <span style="display:flex; gap:3px;">
-              ${target !== "A" ? `<button class="btn btn-sm" style="padding:2px 6px; font-size:0.74rem;" onclick="movePlayer('${p.id}', 'A')">A</button>` : ""}
-              ${target !== "B" ? `<button class="btn btn-sm" style="padding:2px 6px; font-size:0.74rem;" onclick="movePlayer('${p.id}', 'B')">B</button>` : ""}
-              <button class="btn btn-sm" style="padding:2px 6px; font-size:0.74rem;" onclick="addMvp('${p.id}', 1)">+⭐</button>
-              <button class="btn btn-sm" style="padding:2px 6px; font-size:0.74rem;" onclick="removePlayer('${p.id}')">✕</button>
+              ${target !== "A" ? `<button type="button" class="btn btn-sm" style="padding:2px 6px; font-size:0.74rem;" onclick="movePlayer('${p.id}', 'A')">A</button>` : ""}
+              ${target !== "B" ? `<button type="button" class="btn btn-sm" style="padding:2px 6px; font-size:0.74rem;" onclick="movePlayer('${p.id}', 'B')">B</button>` : ""}
+              <button type="button" class="btn btn-sm" style="padding:2px 6px; font-size:0.74rem;" onclick="addMvp('${p.id}', 1)">+⭐</button>
+              <button type="button" class="btn btn-sm" style="padding:2px 6px; font-size:0.74rem;" onclick="removePlayer('${p.id}')">✕</button>
             </span>
           </div>
         `).join("") || `<div style="color:var(--text-muted); font-size:0.85rem;">尚無成員</div>`;
@@ -549,7 +558,6 @@
       hostUpdateRoom
     };
 
-    // Host 點選「進入關卡」時，通知所有 TV 與玩家一起跟過去
     document.addEventListener("click", (e) => {
       const link = e.target.closest("a[href]");
       if (!link) return;
@@ -573,12 +581,10 @@
     subscribeRoom((state) => {
       if (!state) return;
 
-      // 1. 同步九宮格、比分與玩家名單（所有人看到同一個即時戰況）
       if (state.lobby && typeof window.onLobbyRemoteSync === "function") {
         window.onLobbyRemoteSync(state.lobby);
       }
 
-      // 2. Host 切進某關時，已登入的 TV 與玩家自動跟隨跳轉（不改網址參數）
       const nextStage = state.stage || "lobby";
       const stageChanged = !isFirstSnapshot && lastStage !== null && nextStage !== lastStage;
       lastStage = nextStage;
