@@ -170,7 +170,7 @@
         <button type="button" onclick="recallAllToLobby()" class="px-3.5 py-2 rounded-xl btn-gold text-xs font-black cursor-pointer">
           📢 所有人回大廳
         </button>
-        <button type="button" onclick="logoutGame4()" class="px-3 py-2 rounded-xl border border-[#9e2a2b]/45 bg-[#f8e5e5] hover:bg-[#f1d1d1] text-[#9e2a2b] text-xs font-bold cursor-pointer">
+        <button type="button" onclick="logoutGame4()" class="px-3.5 py-2 rounded-xl border border-[#9e2a2b]/45 bg-[#f8e5e5] hover:bg-[#f1d1d1] text-[#9e2a2b] text-xs font-bold cursor-pointer">
           登出
         </button>
       </div>
@@ -357,8 +357,8 @@
 
       <div id="player-reveal-box" class="hidden reveal-gold-frame rounded-2xl p-4 text-center space-y-2 modal-anim">
         <div class="text-xs font-black text-[#6b4e16]">✨ 正確答案 ✨</div>
-        <div id="player-reveal-ans" class="text-xl font-black text-[#2c1e16]"></div>
-        <p id="player-reveal-explain" class="text-xs font-semibold text-[#5c4532]"></p>
+        <div id="player-reveal-ans" class="text-xl sm:text-2xl font-black text-[#2c1e16]"></div>
+        <p id="player-reveal-explain" class="text-xs sm:text-sm font-semibold text-[#5c4532]"></p>
       </div>
     </section>
 
@@ -505,13 +505,40 @@
       initNewGameDeck();
     }
 
+    function buildCompactGame4Sync() {
+      return {
+        deck: Array.isArray(state.deck) ? state.deck : [],
+        qIndex: Number(state.qIndex || 0),
+        scoreA: Number(state.scoreA || 0),
+        scoreB: Number(state.scoreB || 0),
+        totalTimeA: Number(state.totalTimeA || 0),
+        totalTimeB: Number(state.totalTimeB || 0),
+        qStartTime: Number(state.qStartTime || Date.now()),
+        subA: state.subA || null,
+        subB: state.subB || null,
+        revealed: Boolean(state.revealed),
+        scoredThisQ: Boolean(state.scoredThisQ),
+        countdownSec: Number(state.countdownSec ?? 20),
+        countdownPaused: Boolean(state.countdownPaused),
+        finished: Boolean(state.finished),
+        roles: state.roles && typeof state.roles === "object" ? state.roles : { A: {}, B: {} }
+      };
+    }
+
     function saveAndBroadcast() {
       try { localStorage.setItem(STATE_KEY, JSON.stringify(state)); } catch (e) {}
       if (syncChannel) { try { syncChannel.postMessage(state); } catch (e) {} }
+      const compactSync = buildCompactGame4Sync();
+      if (window.MagicSync && window.MagicSync.updateGameSlice) {
+        window.MagicSync.updateGameSlice("game4", compactSync).catch((err) => {
+          console.error("[Game4 Sync] updateGameSlice error:", err);
+        });
+      }
       if (window.MagicSync && window.MagicSync.hostUpdateRoom) {
         window.MagicSync.hostUpdateRoom({
-          game4: state,
-          scores: { A: Number(state.scoreA || 0), B: Number(state.scoreB || 0) }
+          scores: { A: compactSync.scoreA, B: compactSync.scoreB }
+        }).catch((err) => {
+          console.error("[Game4 Sync] scores update error:", err);
         });
       }
       render();
@@ -582,9 +609,9 @@
     window.recallAllToLobby = function () {
       if (currentRole !== "host") return;
       if (window.MagicSync && window.MagicSync.hostUpdateRoom) {
-        window.MagicSync.hostUpdateRoom({ stage: "lobby" }).then(() => {
-          window.location.href = "index.html";
-        });
+        window.MagicSync.hostUpdateRoom({ stage: "lobby" })
+          .then(() => { window.location.href = "index.html"; })
+          .catch((err) => { console.error("[Game4 Sync] recallAllToLobby error:", err); window.location.href = "index.html"; });
       } else {
         window.location.href = "index.html";
       }
@@ -592,12 +619,12 @@
 
     if (syncChannel) {
       syncChannel.addEventListener("message", (e) => {
-        if (e.data) { state = { ...state, ...e.data }; syncCountdownInterval(); render(); }
+        if (e.data) { window.onGame4Sync(e.data); }
       });
     }
     window.addEventListener("storage", (e) => {
       if (e.key === STATE_KEY && e.newValue) {
-        try { state = { ...state, ...JSON.parse(e.newValue) }; syncCountdownInterval(); render(); } catch (err) {}
+        try { window.onGame4Sync(JSON.parse(e.newValue)); } catch (err) {}
       }
     });
 
@@ -939,9 +966,9 @@
   </script>
 
   <script type="module">
-    import { getRoomId, getRole, subscribeRoom, hostUpdateRoom } from "./firebase-sync.js";
+    import { getRoomId, getRole, subscribeRoom, hostUpdateRoom, updateGameSlice } from "./firebase-sync.js";
 
-    window.MagicSync = { roomId: getRoomId(), role: getRole(), hostUpdateRoom };
+    window.MagicSync = { roomId: getRoomId(), role: getRole(), hostUpdateRoom, updateGameSlice };
 
     let lastStageG4 = null;
     let isFirstG4 = true;
