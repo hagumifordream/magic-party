@@ -4,9 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>9. 影劇停一下 — The very last magic war</title>
-  <!-- 載入 Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
-  <!-- 載入歐式襯線字體 Cinzel 與繁體中文思源宋體 Noto Serif TC -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;900&family=Noto+Serif+TC:wght@400;600;700;900&display=swap" rel="stylesheet" />
@@ -119,7 +117,6 @@
 
   <div id="toast-box" class="fixed top-4 left-1/2 -translate-x-1/2 z-[100] flex flex-col gap-2 items-center pointer-events-none w-11/12 max-w-md"></div>
 
-  <!-- 密碼分流登入閘門（無密碼提示、無快速測試通道） -->
   <div id="screen-auth" class="min-h-screen hidden flex items-center justify-center p-4">
     <div class="parchment-card rounded-3xl p-6 sm:p-10 w-full max-w-md text-center space-y-6 seal-pop border-2 border-[#b8860b]">
       <div class="space-y-2">
@@ -136,7 +133,7 @@
           class="w-full px-4 py-3.5 rounded-xl border border-[#b8860b] bg-[#fffdf7] text-center text-lg font-black tracking-[0.2em] text-[#2c1e16] focus:outline-none focus:ring-2 focus:ring-[#b8860b]" />
         <p id="auth-pw-err" class="hidden text-xs font-bold text-[#740001] text-center">通關密語不正確，請再試一次！</p>
       </div>
-      <button onclick="submitPasscode()" class="w-full py-3.5 rounded-2xl btn-bronze text-base font-black tracking-wider cursor-pointer">
+      <button type="button" onclick="submitPasscode()" class="w-full py-3.5 rounded-2xl btn-bronze text-base font-black tracking-wider cursor-pointer">
         進入影劇停一下 →
       </button>
       <div class="pt-1">
@@ -145,7 +142,6 @@
     </div>
   </div>
 
-  <!-- 最終結算彈窗（平手共同佔領第 9 格） -->
   <div id="summary-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#2c1e16]/75 backdrop-blur-[2px]">
     <div class="parchment-card rounded-3xl p-6 sm:p-9 w-full max-w-md text-center space-y-5 seal-pop border-2 border-[#b8860b]">
       <div class="text-5xl">🏆</div>
@@ -168,16 +164,14 @@
       </div>
       <div class="flex flex-col sm:flex-row gap-2.5">
         <a href="index.html" class="flex-1 py-3 rounded-2xl btn-bronze text-sm font-black text-center">← 返回九宮格主控台</a>
-        <button onclick="resetGame()" class="px-4 py-3 rounded-2xl border border-[#b8860b] bg-[#faf3e0] text-[#2c1e16] text-sm font-bold cursor-pointer">🔄 再玩一局</button>
+        <button type="button" onclick="resetGame()" class="px-4 py-3 rounded-2xl border border-[#b8860b] bg-[#faf3e0] text-[#2c1e16] text-sm font-bold cursor-pointer">🔄 再玩一局</button>
       </div>
-      <button onclick="closeSummaryModal()" class="text-xs font-bold text-[#8b6914] hover:underline cursor-pointer">關閉視窗</button>
+      <button type="button" onclick="closeSummaryModal()" class="text-xs font-bold text-[#8b6914] hover:underline cursor-pointer">關閉視窗</button>
     </div>
   </div>
 
-  <!-- 主頁面內容 -->
   <div id="screen-game" class="hidden max-w-6xl mx-auto px-3.5 sm:px-6 py-4 sm:py-6 space-y-5">
 
-    <!-- 1. 頁首：標題、兩隊即時總分與 4 視角切換器（僅主持人可見切換列） -->
     <header class="parchment-card inner-frame rounded-2xl p-4 sm:p-5 flex flex-col lg:flex-row items-center justify-between gap-4">
       <div class="text-center lg:text-left">
         <div class="font-cinzel text-[11px] sm:text-xs tracking-[0.22em] text-[#8b6914] font-bold">
@@ -198,32 +192,34 @@
 
       <div class="flex flex-col items-center lg:items-end gap-2">
         <div id="host-switcher-bar" class="hidden inline-flex flex-wrap justify-center rounded-xl border border-[#b8860b] bg-[#e9dcb8] p-1 gap-0.5">
-          <button id="role-btn-host" onclick="setPreviewView('host')" class="px-2.5 py-1.5 rounded-lg text-[11px] sm:text-xs font-bold transition cursor-pointer">
+          <button type="button" id="role-btn-host" onclick="setPreviewView('host')" class="px-2.5 py-1.5 rounded-lg text-[11px] sm:text-xs font-bold transition cursor-pointer">
             👑 主持人控場
           </button>
-          <button id="role-btn-observer" onclick="setPreviewView('observer')" class="px-2.5 py-1.5 rounded-lg text-[11px] sm:text-xs font-bold transition cursor-pointer">
+          <button type="button" id="role-btn-observer" onclick="setPreviewView('observer')" class="px-2.5 py-1.5 rounded-lg text-[11px] sm:text-xs font-bold transition cursor-pointer">
             📺 大螢幕旁觀者
           </button>
-          <button id="role-btn-teamA" onclick="setPreviewView('teamA')" class="px-2.5 py-1.5 rounded-lg text-[11px] sm:text-xs font-bold transition cursor-pointer">
+          <button type="button" id="role-btn-teamA" onclick="setPreviewView('teamA')" class="px-2.5 py-1.5 rounded-lg text-[11px] sm:text-xs font-bold transition cursor-pointer">
             🦁 A隊選手
           </button>
-          <button id="role-btn-teamB" onclick="setPreviewView('teamB')" class="px-2.5 py-1.5 rounded-lg text-[11px] sm:text-xs font-bold transition cursor-pointer">
+          <button type="button" id="role-btn-teamB" onclick="setPreviewView('teamB')" class="px-2.5 py-1.5 rounded-lg text-[11px] sm:text-xs font-bold transition cursor-pointer">
             🐍 B隊選手
           </button>
         </div>
 
         <div class="flex flex-wrap items-center justify-center gap-2">
+          <button type="button" id="btn-recall-all" onclick="recallAllToLobby()" class="hidden px-3 py-1 rounded-xl btn-bronze text-xs font-bold cursor-pointer">
+            📢 所有人回大廳
+          </button>
           <a href="index.html" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl border border-[#b8860b] bg-[#fbf5e4] hover:bg-[#eadcb8] text-[#2c1e16] text-xs font-bold transition">
             <span>← 返回九宮格主控台</span>
           </a>
-          <button id="btn-logout" onclick="logoutGame9()" class="hidden px-3 py-1 rounded-xl border border-[#740001]/45 bg-[#f7ebeb] hover:bg-[#efd7d7] text-[#740001] text-xs font-bold cursor-pointer">
+          <button type="button" id="btn-logout" onclick="logoutGame9()" class="hidden px-3 py-1 rounded-xl border border-[#740001]/45 bg-[#f7ebeb] hover:bg-[#efd7d7] text-[#740001] text-xs font-bold cursor-pointer">
             登出
           </button>
         </div>
       </div>
     </header>
 
-    <!-- 2. 當前挑戰者狀態與起始隨機指派 -->
     <section class="parchment-card inner-frame rounded-2xl p-4 sm:p-5 flex flex-col md:flex-row items-center justify-between gap-4">
       <div class="flex items-center gap-3.5">
         <div id="current-player-badge" class="w-14 h-14 rounded-full border-3 border-[#740001] bg-[#fbf5e4] flex items-center justify-center text-2xl font-black shadow-md shrink-0">
@@ -241,16 +237,16 @@
       </div>
 
       <div id="host-top-controls" class="hidden flex flex-wrap items-center justify-center gap-2">
-        <button onclick="pickRandomStarter()" class="px-4 py-2 rounded-xl btn-bronze text-xs sm:text-sm font-bold cursor-pointer">
+        <button type="button" onclick="pickRandomStarter()" class="px-4 py-2 rounded-xl btn-bronze text-xs sm:text-sm font-bold cursor-pointer">
           🎲 隨機指定起始玩家
         </button>
-        <button onclick="nextChallengerManual()" class="px-3.5 py-2 rounded-xl border border-[#b8860b] bg-[#fbf5e4] hover:bg-[#eadcb8] text-[#2c1e16] text-xs font-bold cursor-pointer">
+        <button type="button" onclick="nextChallengerManual()" class="px-3.5 py-2 rounded-xl border border-[#b8860b] bg-[#fbf5e4] hover:bg-[#eadcb8] text-[#2c1e16] text-xs font-bold cursor-pointer">
           手動換下一位
         </button>
-        <button onclick="openSummaryModal()" class="px-3.5 py-2 rounded-xl border border-[#740001]/45 bg-[#f7ebeb] hover:bg-[#efd7d7] text-[#740001] text-xs font-bold cursor-pointer">
+        <button type="button" onclick="openSummaryModal()" class="px-3.5 py-2 rounded-xl border border-[#740001]/45 bg-[#f7ebeb] hover:bg-[#efd7d7] text-[#740001] text-xs font-bold cursor-pointer">
           🏆 結算總覽
         </button>
-        <button onclick="resetGame()" class="px-3.5 py-2 rounded-xl border border-[#b8860b]/60 bg-[#efe2be] hover:bg-[#e5d29c] text-[#2c1e16] text-xs font-bold cursor-pointer">
+        <button type="button" onclick="resetGame()" class="px-3.5 py-2 rounded-xl border border-[#b8860b]/60 bg-[#efe2be] hover:bg-[#e5d29c] text-[#2c1e16] text-xs font-bold cursor-pointer">
           🔄 重置
         </button>
       </div>
@@ -261,7 +257,6 @@
       <div id="status-banner-sub" class="text-xs sm:text-sm text-[#5c4532] mt-0.5 font-semibold"></div>
     </div>
 
-    <!-- 3. 復古電影膠捲舞台 -->
     <section class="film-strip rounded-2xl overflow-hidden">
       <div class="film-holes w-full"></div>
       <div class="px-4 sm:px-8 py-6 sm:py-8 text-center space-y-4">
@@ -298,18 +293,18 @@
         </div>
 
         <div id="stage-action-bar" class="pt-2 flex flex-wrap items-center justify-center gap-3">
-          <button id="btn-draw-time" onclick="drawRandomTimestamp()" disabled
+          <button type="button" id="btn-draw-time" onclick="drawRandomTimestamp()" disabled
             class="px-6 py-3 rounded-xl btn-bronze text-sm sm:text-base font-black tracking-wide cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed">
             🎲 抽取定格時間
           </button>
         </div>
 
         <div id="host-judge-bar" class="hidden pt-3 border-t border-[#b8860b]/35 flex flex-wrap items-center justify-center gap-3">
-          <button id="btn-judge-correct" onclick="judgeResult(true)" disabled
+          <button type="button" id="btn-judge-correct" onclick="judgeResult(true)" disabled
             class="px-6 py-2.5 rounded-xl btn-team-b text-sm font-black cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed">
             ✅ 猜對 (+10分)
           </button>
-          <button id="btn-judge-wrong" onclick="judgeResult(false)" disabled
+          <button type="button" id="btn-judge-wrong" onclick="judgeResult(false)" disabled
             class="px-6 py-2.5 rounded-xl btn-team-a text-sm font-black cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed">
             ❌ 猜錯 (累計+1錯)
           </button>
@@ -318,7 +313,6 @@
       <div class="film-holes w-full"></div>
     </section>
 
-    <!-- 4. 8 大分類選擇面板 -->
     <section class="parchment-card inner-frame rounded-2xl p-4 sm:p-6 space-y-4">
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
         <div>
@@ -333,7 +327,6 @@
       <div id="category-grid" class="grid grid-cols-2 md:grid-cols-4 gap-3"></div>
     </section>
 
-    <!-- 5. 兩隊總分看板與玩家挑戰紀錄表 -->
     <section class="parchment-card inner-frame rounded-2xl p-4 sm:p-6 space-y-4">
       <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-[#b8860b]/35">
         <div>
@@ -529,8 +522,8 @@
       }
     ];
 
-    let authRole = null;       // 'host' | 'tv' | 'player'
-    let previewView = 'host';  // 'host' | 'observer' | 'teamA' | 'teamB'
+    let authRole = null;
+    let previewView = 'host';
 
     function loadRosterPlayers() {
       try {
@@ -569,6 +562,38 @@
         timeDrawn: false,
         banner: null,
         allFinished: false
+      };
+    }
+
+    function mergeGame9State(base, incoming) {
+      if (!incoming) return base;
+      const players = Array.isArray(incoming.players) && incoming.players.length > 0
+        ? incoming.players.map(pl => ({
+            ...pl,
+            score: Number(pl.score ?? 0),
+            history: Array.isArray(pl.history) ? pl.history : [],
+            wrongCount: typeof pl.wrongCount === 'number'
+              ? pl.wrongCount
+              : (Array.isArray(pl.history) ? pl.history.filter(h => !h).length : 0),
+            finished: Boolean(pl.finished),
+            finishReason: pl.finishReason || null
+          }))
+        : base.players;
+
+      return {
+        players,
+        turnOrder: Array.isArray(incoming.turnOrder) ? incoming.turnOrder : base.turnOrder,
+        turnIndex: typeof incoming.turnIndex === 'number' ? incoming.turnIndex : base.turnIndex,
+        catUsedCount: {
+          ...base.catUsedCount,
+          ...(incoming.catUsedCount && typeof incoming.catUsedCount === 'object' ? incoming.catUsedCount : {})
+        },
+        usedTitles: Array.isArray(incoming.usedTitles) ? incoming.usedTitles : base.usedTitles,
+        currentPick: incoming.currentPick || null,
+        drawnTimeText: incoming.drawnTimeText || '--:--',
+        timeDrawn: Boolean(incoming.timeDrawn),
+        banner: incoming.banner || null,
+        allFinished: Boolean(incoming.allFinished)
       };
     }
 
@@ -619,6 +644,17 @@
       document.getElementById('screen-auth').classList.remove('hidden');
     }
 
+    window.recallAllToLobby = function () {
+      if (authRole !== 'host') return;
+      if (window.MagicSync && window.MagicSync.hostUpdateRoom) {
+        window.MagicSync.hostUpdateRoom({ stage: 'lobby' })
+          .then(() => { window.location.href = 'index.html'; })
+          .catch((err) => { console.error('[Game9 Sync] recallAllToLobby error:', err); window.location.href = 'index.html'; });
+      } else {
+        window.location.href = 'index.html';
+      }
+    };
+
     function initApp() {
       document.getElementById('screen-auth').classList.add('hidden');
       document.getElementById('screen-game').classList.remove('hidden');
@@ -629,37 +665,46 @@
     function loadState() {
       try {
         const raw = localStorage.getItem(STATE_KEY);
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          if (parsed && Array.isArray(parsed.players)) {
-            state = { ...createInitialState(), ...parsed };
-            state.players = state.players.map(pl => ({
-              ...pl,
-              history: Array.isArray(pl.history) ? pl.history : [],
-              wrongCount: typeof pl.wrongCount === 'number'
-                ? pl.wrongCount
-                : (Array.isArray(pl.history) ? pl.history.filter(h => !h).length : 0),
-              finishReason: pl.finishReason || null
-            }));
-          }
-        }
+        if (raw) state = mergeGame9State(state, JSON.parse(raw));
       } catch (e) {}
     }
 
     function saveAndBroadcast() {
       try { localStorage.setItem(STATE_KEY, JSON.stringify(state)); } catch (e) {}
       if (syncChannel) { try { syncChannel.postMessage(state); } catch (e) {} }
+
+      const compactSync = mergeGame9State(createInitialState(), state);
+      const scoreA = compactSync.players.filter(pl => pl.team === 'A').reduce((s, pl) => s + pl.score, 0);
+      const scoreB = compactSync.players.filter(pl => pl.team === 'B').reduce((s, pl) => s + pl.score, 0);
+
+      if (window.MagicSync && window.MagicSync.updateGameSlice) {
+        window.MagicSync.updateGameSlice('game9', compactSync).catch((err) => {
+          console.error('[Game9 Sync] updateGameSlice error:', err);
+        });
+      }
+      if (window.MagicSync && window.MagicSync.hostUpdateRoom) {
+        window.MagicSync.hostUpdateRoom({
+          scores: { A: scoreA, B: scoreB }
+        }).catch((err) => {
+          console.error('[Game9 Sync] scores update error:', err);
+        });
+      }
       renderAll();
     }
 
+    window.onGame9Sync = function (remoteGame9) {
+      if (!remoteGame9) return;
+      state = mergeGame9State(state, remoteGame9);
+      try { localStorage.setItem(STATE_KEY, JSON.stringify(state)); } catch (e) {}
+      renderAll();
+    };
+
     if (syncChannel) {
-      syncChannel.addEventListener('message', (e) => {
-        if (e.data) { state = { ...createInitialState(), ...e.data }; renderAll(); }
-      });
+      syncChannel.addEventListener('message', (e) => { if (e.data && typeof window.onGame9Sync === 'function') window.onGame9Sync(e.data); });
     }
     window.addEventListener('storage', (e) => {
       if (e.key === STATE_KEY && e.newValue) {
-        try { state = { ...createInitialState(), ...JSON.parse(e.newValue) }; renderAll(); } catch (err) {}
+        try { window.onGame9Sync(JSON.parse(e.newValue)); } catch (err) {}
       }
     });
 
@@ -709,9 +754,7 @@
         '🤝 雙方平手！共同佔領第 9 格！';
       document.getElementById('summary-modal').classList.remove('hidden');
     }
-    function closeSummaryModal() {
-      document.getElementById('summary-modal').classList.add('hidden');
-    }
+    function closeSummaryModal() { document.getElementById('summary-modal').classList.add('hidden'); }
 
     function pickRandomStarter() {
       if (authRole !== 'host') return;
@@ -727,11 +770,8 @@
         if (listOther[i]) state.turnOrder.push(listOther[i].id);
       }
       state.turnIndex = 0;
-      state.currentPick = null;
-      state.drawnTimeText = '--:--';
-      state.timeDrawn = false;
-      state.banner = null;
-      state.allFinished = false;
+      state.currentPick = null; state.drawnTimeText = '--:--'; state.timeDrawn = false;
+      state.banner = null; state.allFinished = false;
 
       const p = getCurrentPlayer();
       showToast(`🎲 已隨機指定起始玩家：${p.name}（${p.team === 'A' ? '赤獅隊' : '銀蛇隊'}）！`);
@@ -739,18 +779,13 @@
     }
 
     function moveToNextPlayer() {
-      state.currentPick = null;
-      state.drawnTimeText = '--:--';
-      state.timeDrawn = false;
+      state.currentPick = null; state.drawnTimeText = '--:--'; state.timeDrawn = false;
       if (state.turnOrder.length === 0) return;
 
       for (let step = 1; step <= state.turnOrder.length; step++) {
         const nextIdx = (state.turnIndex + step) % state.turnOrder.length;
         const nextP = state.players.find(p => p.id === state.turnOrder[nextIdx]);
-        if (nextP && !nextP.finished) {
-          state.turnIndex = nextIdx;
-          return;
-        }
+        if (nextP && !nextP.finished) { state.turnIndex = nextIdx; return; }
       }
       state.allFinished = true;
       state.banner = {
@@ -781,16 +816,10 @@
       state.catUsedCount[catId]++;
       state.usedTitles.push(chosen.title);
       state.currentPick = {
-        catId: cat.id,
-        catName: cat.name,
-        title: chosen.title,
-        type: chosen.type,
-        platform: chosen.platform
+        catId: cat.id, catName: cat.name, title: chosen.title,
+        type: chosen.type, platform: chosen.platform
       };
-      state.drawnTimeText = '--:--';
-      state.timeDrawn = false;
-      state.banner = null;
-
+      state.drawnTimeText = '--:--'; state.timeDrawn = false; state.banner = null;
       showToast(`已從「${cat.name}」抽出作品！請接著抽取定格時間`);
       saveAndBroadcast();
     }
@@ -879,6 +908,7 @@
       document.getElementById('board-score-b').textContent = scoreB;
 
       document.getElementById('host-switcher-bar').classList.toggle('hidden', authRole !== 'host');
+      document.getElementById('btn-recall-all').classList.toggle('hidden', authRole !== 'host');
       document.getElementById('btn-logout').classList.toggle('hidden', !authRole);
       if (authRole === 'host') {
         ['host', 'observer', 'teamA', 'teamB'].forEach(r => {
@@ -953,7 +983,7 @@
         const closed = remain <= 0;
         const disabled = closed || !p || p.finished || Boolean(state.currentPick);
         return `
-          <button onclick="selectCategory('${cat.id}')" ${disabled ? 'disabled' : ''}
+          <button type="button" onclick="selectCategory('${cat.id}')" ${disabled ? 'disabled' : ''}
             class="p-3.5 rounded-xl border-2 text-left transition ${
               closed
                 ? 'bg-[#e3d3ae]/65 border-[#8b6914]/35 text-[#7c613a] grayscale cursor-not-allowed'
@@ -1031,10 +1061,32 @@
     });
 
     window.addEventListener('load', () => {
-      if (loadAuthFromLobby()) {
-        initApp();
-      } else {
-        document.getElementById('screen-auth').classList.remove('hidden');
+      if (loadAuthFromLobby()) initApp();
+      else document.getElementById('screen-auth').classList.remove('hidden');
+    });
+  </script>
+
+  <script type="module">
+    import { getRoomId, getRole, subscribeRoom, hostUpdateRoom, updateGameSlice } from "./firebase-sync.js";
+
+    window.MagicSync = { roomId: getRoomId(), role: getRole(), hostUpdateRoom, updateGameSlice };
+
+    let lastStageG9 = null;
+    let isFirstG9 = true;
+
+    subscribeRoom((roomState) => {
+      if (!roomState) return;
+      if (roomState.game9 && window.onGame9Sync) {
+        window.onGame9Sync(roomState.game9);
+      }
+
+      const nextStage = roomState.stage || "lobby";
+      const changed = !isFirstG9 && lastStageG9 !== null && nextStage !== lastStageG9;
+      lastStageG9 = nextStage;
+      isFirstG9 = false;
+
+      if (changed && nextStage === "lobby") {
+        window.location.href = "index.html";
       }
     });
   </script>
