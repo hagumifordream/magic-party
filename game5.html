@@ -417,6 +417,19 @@
       return a;
     }
 
+    function buildQuestionsFromIds(r1Ids, r2Ids) {
+      const validR1 = Array.isArray(r1Ids) && r1Ids.length === 5
+        ? r1Ids.map(i => POOL_R1[i]).filter(Boolean)
+        : [];
+      const validR2 = Array.isArray(r2Ids) && r2Ids.length === 5
+        ? r2Ids.map(i => POOL_R2[i]).filter(Boolean)
+        : [];
+
+      const q1 = (validR1.length === 5 ? validR1 : shuffle(POOL_R1).slice(0, 5)).map(q => ({ ...q, round: 1 }));
+      const q2 = (validR2.length === 5 ? validR2 : shuffle(POOL_R2).slice(0, 5)).map(q => ({ ...q, round: 2 }));
+      return [...q1, ...q2];
+    }
+
     function showToast(msg) {
       const box = document.getElementById("toastBox");
       const el = document.createElement("div");
@@ -526,12 +539,23 @@
     }
 
     function createInitialState() {
-      const q1 = shuffle(POOL_R1).slice(0, 5).map(q => ({ ...q, round: 1 }));
-      const q2 = shuffle(POOL_R2).slice(0, 5).map(q => ({ ...q, round: 2 }));
+      const r1Indices = shuffle(POOL_R1.map((_, idx) => idx)).slice(0, 5);
+      const r2Indices = shuffle(POOL_R2.map((_, idx) => idx)).slice(0, 5);
       return {
-        questions: [...q1, ...q2], qIndex: 0, phase: "quiz",
-        scoreA: 0, scoreB: 0, buzzedBy: null, showAnswer: false,
-        streaks: {}, frozen: {}, playerScores: {}, songlaRaw: {}, divisor: 100
+        r1Indices,
+        r2Indices,
+        questions: buildQuestionsFromIds(r1Indices, r2Indices),
+        qIndex: 0,
+        phase: "quiz",
+        scoreA: 0,
+        scoreB: 0,
+        buzzedBy: null,
+        showAnswer: false,
+        streaks: {},
+        frozen: {},
+        playerScores: {},
+        songlaRaw: {},
+        divisor: 100
       };
     }
 
@@ -557,16 +581,19 @@
         const raw = localStorage.getItem(STATE_KEY);
         if (raw) {
           const parsed = JSON.parse(raw);
-          if (parsed && Array.isArray(parsed.questions) && parsed.questions.length === 10) {
-            state = {
-              ...state,
-              ...parsed,
-              streaks: parsed.streaks || {},
-              frozen: parsed.frozen || {},
-              playerScores: parsed.playerScores || {},
-              songlaRaw: parsed.songlaRaw || {}
-            };
-          }
+          const nextR1 = Array.isArray(parsed.r1Indices) ? parsed.r1Indices : state.r1Indices;
+          const nextR2 = Array.isArray(parsed.r2Indices) ? parsed.r2Indices : state.r2Indices;
+          state = {
+            ...state,
+            ...parsed,
+            r1Indices: nextR1,
+            r2Indices: nextR2,
+            questions: buildQuestionsFromIds(nextR1, nextR2),
+            streaks: parsed.streaks || {},
+            frozen: parsed.frozen || {},
+            playerScores: parsed.playerScores || {},
+            songlaRaw: parsed.songlaRaw || {}
+          };
         }
       } catch (e) {}
     }
@@ -577,6 +604,8 @@
       if (window.MagicSync && window.MagicSync.hostUpdateRoom) {
         const { totalA, totalB } = computeTotals();
         const compactSync = {
+          r1Indices: state.r1Indices || [],
+          r2Indices: state.r2Indices || [],
           qIndex: Number(state.qIndex || 0),
           phase: state.phase || "quiz",
           scoreA: Number(state.scoreA || 0),
@@ -601,12 +630,18 @@
 
     window.onGame5Sync = function (remoteGame5) {
       if (!remoteGame5) return;
+      const nextR1 = Array.isArray(remoteGame5.r1Indices) ? remoteGame5.r1Indices : state.r1Indices;
+      const nextR2 = Array.isArray(remoteGame5.r2Indices) ? remoteGame5.r2Indices : state.r2Indices;
+      const syncedQuestions = (Array.isArray(remoteGame5.r1Indices) || Array.isArray(remoteGame5.r2Indices))
+        ? buildQuestionsFromIds(nextR1, nextR2)
+        : state.questions;
+
       state = {
         ...state,
         ...remoteGame5,
-        questions: Array.isArray(remoteGame5.questions) && remoteGame5.questions.length === 10
-          ? remoteGame5.questions
-          : state.questions,
+        r1Indices: nextR1,
+        r2Indices: nextR2,
+        questions: syncedQuestions,
         streaks: remoteGame5.streaks || {},
         frozen: remoteGame5.frozen || {},
         playerScores: remoteGame5.playerScores || {},
