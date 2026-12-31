@@ -4,9 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>第 8 關：黏土接力賽 — The very last magic war</title>
-  <!-- 載入 Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
-  <!-- 載入歐式襯線字體 Cinzel 與繁體中文思源宋體 Noto Serif TC -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;900&family=Noto+Serif+TC:wght@400;600;700;900&display=swap" rel="stylesheet" />
@@ -134,7 +132,6 @@
 <body class="antialiased">
   <div id="toast-box" class="fixed top-4 left-1/2 -translate-x-1/2 z-[100] flex flex-col gap-2 items-center pointer-events-none w-11/12 max-w-md"></div>
 
-  <!-- 密碼驗證閘門（無密碼提示、無快速測試通道） -->
   <div id="screen-auth" class="min-h-screen flex items-center justify-center p-4 hidden">
     <div class="parchment-card rounded-3xl p-6 sm:p-10 w-full max-w-md space-y-6 modal-anim text-center">
       <div class="space-y-2">
@@ -150,31 +147,28 @@
         <input id="auth-password-input" type="password" autocomplete="off" placeholder="請輸入通關密語…" class="w-full px-4 py-3.5 rounded-xl parchment-inset text-center text-lg font-black tracking-[0.22em] text-[#2c1e14]" />
         <p id="auth-error-msg" class="hidden text-xs font-bold text-[#7a1c1c] text-center">密語不正確，請再試一次！</p>
       </div>
-      <button onclick="handleAuthSubmit()" class="w-full btn-bronze rounded-2xl py-3.5 text-base font-black tracking-wider cursor-pointer">
+      <button type="button" onclick="handleAuthSubmit()" class="w-full btn-bronze rounded-2xl py-3.5 text-base font-black tracking-wider cursor-pointer">
         開啟黏土接力賽 →
       </button>
       <div class="pt-1"><a href="index.html" class="text-xs font-bold text-[#8b6914] hover:underline">← 返回九宮格主控台</a></div>
     </div>
   </div>
 
-  <!-- 主遊戲畫面 -->
   <div id="screen-game" class="hidden max-w-5xl mx-auto px-3.5 sm:px-6 py-4 sm:py-6 space-y-5">
 
-    <!-- 僅主持人可見的視角切換列 -->
     <div id="host-switcher-bar" class="hidden parchment-card rounded-2xl p-2.5 sm:p-3 flex flex-wrap items-center justify-between gap-2">
       <div class="inline-flex flex-wrap rounded-xl border border-[#b8860b] bg-[#e9dcb8] p-1 gap-0.5">
-        <button id="sw-host" onclick="setHostPreviewView('host')" class="px-2.5 py-1.5 rounded-lg text-xs font-bold cursor-pointer">👑 主持人</button>
-        <button id="sw-tv" onclick="setHostPreviewView('tv')" class="px-2.5 py-1.5 rounded-lg text-xs font-bold cursor-pointer">📺 大螢幕</button>
-        <button id="sw-teamA" onclick="setHostPreviewView('teamA')" class="px-2.5 py-1.5 rounded-lg text-xs font-bold cursor-pointer">🦁 A隊選手</button>
-        <button id="sw-teamB" onclick="setHostPreviewView('teamB')" class="px-2.5 py-1.5 rounded-lg text-xs font-bold cursor-pointer">🐍 B隊選手</button>
+        <button type="button" id="sw-host" onclick="setHostPreviewView('host')" class="px-2.5 py-1.5 rounded-lg text-xs font-bold cursor-pointer">👑 主持人</button>
+        <button type="button" id="sw-tv" onclick="setHostPreviewView('tv')" class="px-2.5 py-1.5 rounded-lg text-xs font-bold cursor-pointer">📺 大螢幕</button>
+        <button type="button" id="sw-teamA" onclick="setHostPreviewView('teamA')" class="px-2.5 py-1.5 rounded-lg text-xs font-bold cursor-pointer">🦁 A隊選手</button>
+        <button type="button" id="sw-teamB" onclick="setHostPreviewView('teamB')" class="px-2.5 py-1.5 rounded-lg text-xs font-bold cursor-pointer">🐍 B隊選手</button>
       </div>
-      <div class="flex items-center gap-2">
-        <a href="index.html" class="px-3 py-1.5 rounded-xl border border-[#b8860b] bg-[#faf3e0] text-xs font-bold text-[#2c1e14]">← 返回主控台</a>
-        <button onclick="logoutGame8()" class="px-3 py-1.5 rounded-xl border border-[#7a1c1c]/45 bg-[#f8e5e5] text-[#7a1c1c] text-xs font-bold cursor-pointer">登出</button>
+      <div class="flex flex-wrap items-center gap-2">
+        <button type="button" onclick="recallAllToLobby()" class="px-3 py-1.5 rounded-xl btn-bronze text-xs font-bold cursor-pointer">📢 所有人回大廳</button>
+        <button type="button" onclick="logoutGame8()" class="px-3 py-1.5 rounded-xl border border-[#7a1c1c]/45 bg-[#f8e5e5] text-[#7a1c1c] text-xs font-bold cursor-pointer">登出</button>
       </div>
     </div>
 
-    <!-- 頁首與比分 -->
     <header class="parchment-card rounded-2xl p-4 sm:p-5 space-y-4">
       <div class="flex flex-col sm:flex-row items-center justify-between gap-3">
         <div class="text-center sm:text-left">
@@ -185,15 +179,18 @@
             <span id="header-role-label" class="text-xs font-bold text-[#5c4532]"></span>
           </div>
         </div>
-        <!-- 僅主持人預覽選手視角時顯示的模擬棒次列 -->
         <div id="baton-sim-bar" class="hidden inline-flex items-center gap-1 rounded-xl border border-[#b8860b] bg-[#fbf5e4] px-2.5 py-1">
           <span class="text-[11px] font-bold text-[#5c4532] pr-1">模擬棒次：</span>
-          <button id="sim-baton-1" onclick="setSimulatedBaton(1)" class="px-2 py-0.5 rounded text-[11px] font-bold cursor-pointer">1棒</button>
-          <button id="sim-baton-2" onclick="setSimulatedBaton(2)" class="px-2 py-0.5 rounded text-[11px] font-bold cursor-pointer">2棒</button>
-          <button id="sim-baton-3" onclick="setSimulatedBaton(3)" class="px-2 py-0.5 rounded text-[11px] font-bold cursor-pointer">3棒</button>
-          <button id="sim-baton-4" onclick="setSimulatedBaton(4)" class="px-2 py-0.5 rounded text-[11px] font-bold cursor-pointer">4棒</button>
-          <button id="sim-baton-5" onclick="setSimulatedBaton(5)" class="px-2 py-0.5 rounded text-[11px] font-bold cursor-pointer">5棒</button>
+          <button type="button" id="sim-baton-1" onclick="setSimulatedBaton(1)" class="px-2 py-0.5 rounded text-[11px] font-bold cursor-pointer">1棒</button>
+          <button type="button" id="sim-baton-2" onclick="setSimulatedBaton(2)" class="px-2 py-0.5 rounded text-[11px] font-bold cursor-pointer">2棒</button>
+          <button type="button" id="sim-baton-3" onclick="setSimulatedBaton(3)" class="px-2 py-0.5 rounded text-[11px] font-bold cursor-pointer">3棒</button>
+          <button type="button" id="sim-baton-4" onclick="setSimulatedBaton(4)" class="px-2 py-0.5 rounded text-[11px] font-bold cursor-pointer">4棒</button>
+          <button type="button" id="sim-baton-5" onclick="setSimulatedBaton(5)" class="px-2 py-0.5 rounded text-[11px] font-bold cursor-pointer">5棒</button>
         </div>
+      </div>
+
+      <div id="tv-back-row" class="hidden pt-1">
+        <a href="index.html" class="inline-block px-3 py-1 rounded-xl border border-[#b8860b] bg-[#faf3e0] text-xs font-bold text-[#2c1e14]">← 返回主控台</a>
       </div>
 
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-3 border-t border-[#b8860b]/35">
@@ -201,9 +198,9 @@
           <div>
             <div class="text-base font-black text-[#7a1c1c]">🦁 赤獅隊（A 隊）</div>
             <div id="score-ctrl-a" class="flex gap-1 mt-1.5">
-              <button onclick="adjustScore('A', 10)" class="px-2 py-0.5 rounded btn-team-a text-[11px] font-bold cursor-pointer">+10</button>
-              <button onclick="adjustScore('A', 5)" class="px-2 py-0.5 rounded btn-team-a text-[11px] font-bold cursor-pointer">+5</button>
-              <button onclick="adjustScore('A', -5)" class="px-2 py-0.5 rounded border border-[#7a1c1c]/45 bg-white text-[#7a1c1c] text-[11px] font-bold cursor-pointer">-5</button>
+              <button type="button" onclick="adjustScore('A', 10)" class="px-2 py-0.5 rounded btn-team-a text-[11px] font-bold cursor-pointer">+10</button>
+              <button type="button" onclick="adjustScore('A', 5)" class="px-2 py-0.5 rounded btn-team-a text-[11px] font-bold cursor-pointer">+5</button>
+              <button type="button" onclick="adjustScore('A', -5)" class="px-2 py-0.5 rounded border border-[#7a1c1c]/45 bg-white text-[#7a1c1c] text-[11px] font-bold cursor-pointer">-5</button>
             </div>
           </div>
           <div id="score-a" class="font-cinzel text-4xl font-black text-[#7a1c1c]">0</div>
@@ -212,9 +209,9 @@
           <div>
             <div class="text-base font-black text-[#1b4d3e]">🐍 銀蛇隊（B 隊）</div>
             <div id="score-ctrl-b" class="flex gap-1 mt-1.5">
-              <button onclick="adjustScore('B', 10)" class="px-2 py-0.5 rounded btn-team-b text-[11px] font-bold cursor-pointer">+10</button>
-              <button onclick="adjustScore('B', 5)" class="px-2 py-0.5 rounded btn-team-b text-[11px] font-bold cursor-pointer">+5</button>
-              <button onclick="adjustScore('B', -5)" class="px-2 py-0.5 rounded border border-[#1b4d3e]/45 bg-white text-[#1b4d3e] text-[11px] font-bold cursor-pointer">-5</button>
+              <button type="button" onclick="adjustScore('B', 10)" class="px-2 py-0.5 rounded btn-team-b text-[11px] font-bold cursor-pointer">+10</button>
+              <button type="button" onclick="adjustScore('B', 5)" class="px-2 py-0.5 rounded btn-team-b text-[11px] font-bold cursor-pointer">+5</button>
+              <button type="button" onclick="adjustScore('B', -5)" class="px-2 py-0.5 rounded border border-[#1b4d3e]/45 bg-white text-[#1b4d3e] text-[11px] font-bold cursor-pointer">-5</button>
             </div>
           </div>
           <div id="score-b" class="font-cinzel text-4xl font-black text-[#1b4d3e]">0</div>
@@ -222,7 +219,6 @@
       </div>
     </header>
 
-    <!-- 倒數計時器（主持人、大螢幕、玩家手機 永遠同步顯示） -->
     <section id="timer-card" class="parchment-card rounded-2xl p-5 space-y-4">
       <div class="text-center">
         <div class="font-cinzel text-[11px] tracking-[0.22em] text-[#8b6914] font-bold uppercase">Relay Chronometer</div>
@@ -237,36 +233,34 @@
         ⏰ 時間到！請換下一棒！
       </div>
       <div id="host-timer-controls" class="flex flex-wrap justify-center gap-2 pt-2 border-t border-[#b8860b]/35">
-        <button id="btn-timer-toggle" onclick="toggleTimer()" class="px-5 py-2 rounded-xl btn-team-b text-xs sm:text-sm font-bold cursor-pointer">開始計時</button>
-        <button onclick="nextBaton()" class="px-4 py-2 rounded-xl btn-bronze text-xs sm:text-sm font-bold cursor-pointer">跳至下一棒 →</button>
-        <button onclick="resetCurrentBatonTimer()" class="px-4 py-2 rounded-xl border border-[#b8860b] bg-[#fbf5e4] text-xs sm:text-sm font-bold cursor-pointer">重置時間</button>
-        <button onclick="goNextRound()" class="px-4 py-2 rounded-xl border border-[#7a1c1c]/50 bg-[#fbf5e4] text-[#7a1c1c] text-xs sm:text-sm font-bold cursor-pointer">下一回合 →</button>
-        <button onclick="openSummary()" class="px-4 py-2 rounded-xl btn-bronze text-xs sm:text-sm font-bold cursor-pointer">🏆 結算總覽</button>
+        <button type="button" id="btn-timer-toggle" onclick="toggleTimer()" class="px-5 py-2 rounded-xl btn-team-b text-xs sm:text-sm font-bold cursor-pointer">開始計時</button>
+        <button type="button" onclick="nextBaton()" class="px-4 py-2 rounded-xl btn-bronze text-xs sm:text-sm font-bold cursor-pointer">跳至下一棒 →</button>
+        <button type="button" onclick="resetCurrentBatonTimer()" class="px-4 py-2 rounded-xl border border-[#b8860b] bg-[#fbf5e4] text-xs sm:text-sm font-bold cursor-pointer">重置時間</button>
+        <button type="button" onclick="goNextRound()" class="px-4 py-2 rounded-xl border border-[#7a1c1c]/50 bg-[#fbf5e4] text-[#7a1c1c] text-xs sm:text-sm font-bold cursor-pointer">下一回合 →</button>
+        <button type="button" onclick="openSummary()" class="px-4 py-2 rounded-xl btn-bronze text-xs sm:text-sm font-bold cursor-pointer">🏆 結算總覽</button>
       </div>
     </section>
 
-    <!-- 第 5 棒搶答提示橫幅 -->
     <section id="buzz-alert-banner" class="hidden parchment-card rounded-2xl p-5 sm:p-6 border-4 border-[#991b1b] bg-[#fde8e8] text-center space-y-3 modal-anim">
       <div id="buzz-alert-text" class="text-2xl sm:text-3xl font-black text-[#7a1c1c]">
         🚨【A 隊 — 奈威】搶到答題權！
       </div>
       <div id="host-buzz-judge" class="hidden flex flex-wrap justify-center gap-2.5 pt-2">
-        <button onclick="judgeBaton5(true)" class="px-5 py-2.5 rounded-xl btn-team-b text-sm font-black cursor-pointer">
+        <button type="button" onclick="judgeBaton5(true)" class="px-5 py-2.5 rounded-xl btn-team-b text-sm font-black cursor-pointer">
           ✅ 答對（+10 分並揭曉答案）
         </button>
-        <button onclick="judgeBaton5(false)" class="px-5 py-2.5 rounded-xl btn-team-a text-sm font-black cursor-pointer">
+        <button type="button" onclick="judgeBaton5(false)" class="px-5 py-2.5 rounded-xl btn-team-a text-sm font-black cursor-pointer">
           ❌ 答錯（開放另一隊繼續搶答）
         </button>
       </div>
     </section>
 
-    <!-- 第 5 棒專用超大紅色搶答按鈕 -->
     <section id="baton5-buzzer-section" class="hidden parchment-card rounded-2xl p-6 text-center space-y-4">
       <div class="font-cinzel text-xs tracking-[0.2em] text-[#8b6914] font-bold uppercase">Final Guess Buzzer</div>
       <h2 class="text-xl font-black">🎯 第 5 棒：觀察作品猜答案</h2>
       <p id="baton5-status-hint" class="text-sm font-bold text-[#5c4532]">看清楚隊友捏的作品，想到答案立刻按下紅色按鈕！</p>
       <div class="flex justify-center py-2">
-        <button id="btn-baton5-buzz" onclick="playerPressBaton5Buzz()" class="red-buzzer-btn w-56 h-56 sm:w-64 sm:h-64 rounded-full flex flex-col items-center justify-center gap-1.5 cursor-pointer select-none">
+        <button type="button" id="btn-baton5-buzz" onclick="playerPressBaton5Buzz()" class="red-buzzer-btn w-56 h-56 sm:w-64 sm:h-64 rounded-full flex flex-col items-center justify-center gap-1.5 cursor-pointer select-none">
           <span class="text-4xl">🚨</span>
           <span class="text-2xl sm:text-3xl font-black tracking-wider">我有答案！</span>
         </button>
@@ -274,12 +268,11 @@
     </section>
 
     <div id="host-sim-buzz-bar" class="hidden text-center">
-      <button onclick="simulateBaton5Buzz()" class="px-4 py-2 rounded-xl border border-[#7a1c1c]/50 bg-[#f9ecec] hover:bg-[#f2d6d6] text-[#7a1c1c] text-xs font-black cursor-pointer">
+      <button type="button" onclick="simulateBaton5Buzz()" class="px-4 py-2 rounded-xl border border-[#7a1c1c]/50 bg-[#f9ecec] hover:bg-[#f2d6d6] text-[#7a1c1c] text-xs font-black cursor-pointer">
         🧪 模擬第 5 棒搶答
       </button>
     </div>
 
-    <!-- 循環棒次指派區 -->
     <section class="parchment-card rounded-2xl p-4 sm:p-5 space-y-4">
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
         <div>
@@ -287,8 +280,8 @@
           <p class="text-[11px] font-bold text-[#5c4532]">循環輪換機制：5 回合內每人保證當 <strong>1 棒一次</strong> 且 <strong>5 棒一次</strong></p>
         </div>
         <div class="flex flex-wrap gap-2">
-          <button id="btn-reshuffle-base" onclick="reshuffleBaseOrder()" class="px-3.5 py-2 rounded-xl border border-[#b8860b] bg-[#faf3e0] text-xs font-bold cursor-pointer">🔀 重洗基礎名單</button>
-          <button id="btn-assign-round" onclick="assignDrawerForRound()" class="px-4 py-2 rounded-xl btn-bronze text-xs sm:text-sm font-bold cursor-pointer">🎲 指定本輪抽籤代表</button>
+          <button type="button" id="btn-reshuffle-base" onclick="reshuffleBaseOrder()" class="px-3.5 py-2 rounded-xl border border-[#b8860b] bg-[#faf3e0] text-xs font-bold cursor-pointer">🔀 重洗基礎名單</button>
+          <button type="button" id="btn-assign-round" onclick="assignDrawerForRound()" class="px-4 py-2 rounded-xl btn-bronze text-xs sm:text-sm font-bold cursor-pointer">🎲 指定本輪抽籤代表</button>
         </div>
       </div>
 
@@ -306,7 +299,7 @@
       </div>
 
       <div id="host-schedule-wrapper" class="hidden pt-2 border-t border-[#b8860b]/35 space-y-2">
-        <button onclick="toggleScheduleTable()" id="btn-toggle-schedule" class="text-xs font-black text-[#8b6914] hover:underline cursor-pointer">
+        <button type="button" onclick="toggleScheduleTable()" id="btn-toggle-schedule" class="text-xs font-black text-[#8b6914] hover:underline cursor-pointer">
           📋 展開 5 回合棒次輪換驗證表（確認每人 1 棒 / 5 棒各一次）
         </button>
         <div id="host-schedule-table-box" class="hidden overflow-x-auto">
@@ -326,22 +319,21 @@
       </div>
     </section>
 
-    <!-- 題目分類 -->
     <section class="parchment-card rounded-2xl p-4 sm:p-5 space-y-4">
       <div class="flex items-center justify-between">
         <h2 class="text-lg font-black">選擇本輪題目分類（兩隊同題・不重複）</h2>
         <span id="pool-status-text" class="text-xs font-bold text-[#5c4532]"></span>
       </div>
       <div class="grid grid-cols-3 gap-3">
-        <button id="cat-btn-creature" onclick="drawTopic('creature')" class="p-3 rounded-2xl border-2 border-[#b8860b] bg-[#fbf5e4] hover:bg-[#efe1bc] text-center cursor-pointer disabled:opacity-50">
+        <button type="button" id="cat-btn-creature" onclick="drawTopic('creature')" class="p-3 rounded-2xl border-2 border-[#b8860b] bg-[#fbf5e4] hover:bg-[#efe1bc] text-center cursor-pointer disabled:opacity-50">
           <div class="text-2xl">🐾</div><div class="font-black">生物</div>
           <div id="cat-count-creature" class="text-xs font-bold text-[#5c4532]">剩 3/3</div>
         </button>
-        <button id="cat-btn-game" onclick="drawTopic('game')" class="p-3 rounded-2xl border-2 border-[#b8860b] bg-[#fbf5e4] hover:bg-[#efe1bc] text-center cursor-pointer disabled:opacity-50">
+        <button type="button" id="cat-btn-game" onclick="drawTopic('game')" class="p-3 rounded-2xl border-2 border-[#b8860b] bg-[#fbf5e4] hover:bg-[#efe1bc] text-center cursor-pointer disabled:opacity-50">
           <div class="text-2xl">🎮</div><div class="font-black">遊戲</div>
           <div id="cat-count-game" class="text-xs font-bold text-[#5c4532]">剩 3/3</div>
         </button>
-        <button id="cat-btn-item" onclick="drawTopic('item')" class="p-3 rounded-2xl border-2 border-[#b8860b] bg-[#fbf5e4] hover:bg-[#efe1bc] text-center cursor-pointer disabled:opacity-50">
+        <button type="button" id="cat-btn-item" onclick="drawTopic('item')" class="p-3 rounded-2xl border-2 border-[#b8860b] bg-[#fbf5e4] hover:bg-[#efe1bc] text-center cursor-pointer disabled:opacity-50">
           <div class="text-2xl">🏺</div><div class="font-black">物品</div>
           <div id="cat-count-item" class="text-xs font-bold text-[#5c4532]">剩 3/3</div>
         </button>
@@ -349,7 +341,6 @@
       <div id="draw-lock-hint" class="text-center text-xs sm:text-sm font-bold text-[#7a1c1c] bg-[#f7ebeb]/75 border border-[#7a1c1c]/30 rounded-xl py-2 px-3"></div>
     </section>
 
-    <!-- 防偷看封印區 -->
     <section class="parchment-card rounded-2xl p-5 text-center space-y-4">
       <h2 class="text-lg font-black">本輪神秘題目封印區</h2>
       <div class="max-w-lg mx-auto rounded-2xl border-2 border-[#b8860b] bg-[#fffaf0] p-6 shadow-inner">
@@ -359,17 +350,16 @@
         <p id="secret-sub" class="text-xs text-[#5c4532] mt-2"></p>
       </div>
       <div id="peek-btn-wrapper" class="hidden">
-        <button id="btn-peek-hold" class="no-select w-full sm:w-auto px-8 py-4 rounded-2xl btn-team-a text-base font-black shadow-lg cursor-pointer">
+        <button type="button" id="btn-peek-hold" class="no-select w-full sm:w-auto px-8 py-4 rounded-2xl btn-team-a text-base font-black shadow-lg cursor-pointer">
           👁️ 按住偷看本輪題目（放開即隱藏）
         </button>
       </div>
       <div id="host-reveal-wrapper" class="hidden">
-        <button id="btn-host-reveal" onclick="toggleRevealTopic()" class="px-5 py-2.5 rounded-xl btn-bronze text-xs sm:text-sm font-bold cursor-pointer"></button>
+        <button type="button" id="btn-host-reveal" onclick="toggleRevealTopic()" class="px-5 py-2.5 rounded-xl btn-bronze text-xs sm:text-sm font-bold cursor-pointer"></button>
       </div>
     </section>
   </div>
 
-  <!-- 5 回合結算彈窗 -->
   <div id="summary-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#2c1e16]/70">
     <div class="parchment-card rounded-3xl p-6 sm:p-8 w-full max-w-md text-center space-y-4 modal-anim">
       <div class="text-5xl">🏆</div>
@@ -387,7 +377,7 @@
       </div>
       <div class="flex gap-2 justify-center pt-2">
         <a href="index.html" class="flex-1 py-3 rounded-2xl btn-bronze text-sm font-black text-center">← 返回九宮格主控台</a>
-        <button onclick="closeSummary()" class="px-4 py-3 rounded-2xl border border-[#b8860b] bg-[#faf3e0] text-sm font-bold cursor-pointer">關閉</button>
+        <button type="button" onclick="closeSummary()" class="px-4 py-3 rounded-2xl border border-[#b8860b] bg-[#faf3e0] text-sm font-bold cursor-pointer">關閉</button>
       </div>
     </div>
   </div>
@@ -478,6 +468,30 @@
       };
     }
 
+    function mergeGame8State(base, incoming) {
+      if (!incoming) return base;
+      const bA = Array.isArray(incoming.baseOrderA) && incoming.baseOrderA.length === 5 ? incoming.baseOrderA : base.baseOrderA;
+      const bB = Array.isArray(incoming.baseOrderB) && incoming.baseOrderB.length === 5 ? incoming.baseOrderB : base.baseOrderB;
+      const bIdx = Math.min(4, Math.max(0, Number(incoming.currentBatonIdx ?? base.currentBatonIdx ?? 0)));
+      return {
+        round: Math.min(5, Math.max(1, Number(incoming.round ?? base.round ?? 1))),
+        scores: {
+          A: Number(incoming.scores?.A ?? base.scores?.A ?? 0),
+          B: Number(incoming.scores?.B ?? base.scores?.B ?? 0)
+        },
+        baseOrderA: bA,
+        baseOrderB: bB,
+        drawerTeam: incoming.drawerTeam === 'B' ? 'B' : 'A',
+        usedTopics: Array.isArray(incoming.usedTopics) ? incoming.usedTopics : (base.usedTopics || []),
+        currentTopic: incoming.currentTopic || null,
+        revealedToAll: Boolean(incoming.revealedToAll),
+        currentBatonIdx: bIdx,
+        remainingSec: Math.max(0, Number(incoming.remainingSec ?? BATON_CONFIG[bIdx].seconds)),
+        running: Boolean(incoming.running),
+        buzzedBy: incoming.buzzedBy || null
+      };
+    }
+
     let state = createInitialState();
 
     function ensureAudioCtx() {
@@ -539,29 +553,43 @@
     function loadState() {
       try {
         const raw = localStorage.getItem(STATE_KEY);
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          if (parsed && Array.isArray(parsed.baseOrderA) && Array.isArray(parsed.baseOrderB)) {
-            state = { ...createInitialState(), ...parsed };
-          }
-        }
+        if (raw) state = mergeGame8State(state, JSON.parse(raw));
       } catch (e) {}
     }
+
     function saveAndBroadcast() {
       try { localStorage.setItem(STATE_KEY, JSON.stringify(state)); } catch (e) {}
-      if (syncChannel) {
-        try { syncChannel.postMessage(state); } catch (e) {}
+      if (syncChannel) { try { syncChannel.postMessage(state); } catch (e) {} }
+
+      const compactSync = mergeGame8State(createInitialState(), state);
+      if (window.MagicSync && window.MagicSync.updateGameSlice) {
+        window.MagicSync.updateGameSlice("game8", compactSync).catch((err) => {
+          console.error("[Game8 Sync] updateGameSlice error:", err);
+        });
+      }
+      if (window.MagicSync && window.MagicSync.hostUpdateRoom) {
+        window.MagicSync.hostUpdateRoom({
+          scores: { A: compactSync.scores.A, B: compactSync.scores.B }
+        }).catch((err) => {
+          console.error("[Game8 Sync] scores update error:", err);
+        });
       }
       renderAll();
     }
+
+    window.onGame8Sync = function (remoteGame8) {
+      if (!remoteGame8) return;
+      state = mergeGame8State(state, remoteGame8);
+      try { localStorage.setItem(STATE_KEY, JSON.stringify(state)); } catch (e) {}
+      renderAll();
+    };
+
     if (syncChannel) {
-      syncChannel.onmessage = (e) => {
-        if (e.data) { state = { ...state, ...e.data }; renderAll(); }
-      };
+      syncChannel.onmessage = (e) => { if (e.data && typeof window.onGame8Sync === 'function') window.onGame8Sync(e.data); };
     }
     window.addEventListener('storage', (e) => {
       if (e.key === STATE_KEY && e.newValue) {
-        try { state = { ...state, ...JSON.parse(e.newValue) }; renderAll(); } catch (err) {}
+        try { window.onGame8Sync(JSON.parse(e.newValue)); } catch (err) {}
       }
     });
 
@@ -606,6 +634,17 @@
       else if (code === '0113tv') { err.classList.add('hidden'); loginAs('tv'); }
       else err.classList.remove('hidden');
     }
+
+    window.recallAllToLobby = function () {
+      if (auth.role !== 'host') return;
+      if (window.MagicSync && window.MagicSync.hostUpdateRoom) {
+        window.MagicSync.hostUpdateRoom({ stage: 'lobby' })
+          .then(() => { window.location.href = 'index.html'; })
+          .catch((err) => { console.error('[Game8 Sync] recallAllToLobby error:', err); window.location.href = 'index.html'; });
+      } else {
+        window.location.href = 'index.html';
+      }
+    };
 
     function setHostPreviewView(v) { if (auth.role !== 'host') return; auth.previewView = v; isPeeking = false; saveAuth(); renderAll(); }
     function setSimulatedBaton(n) { if (auth.role !== 'host') return; auth.simulatedBaton = n; isPeeking = false; saveAuth(); renderAll(); }
@@ -692,23 +731,17 @@
     function toggleTimer() {
       if (auth.role !== 'host') return;
       if (state.running) {
-        state.running = false;
-        clearInterval(timerInterval);
-        saveAndBroadcast();
+        state.running = false; clearInterval(timerInterval); saveAndBroadcast();
       } else {
         ensureAudioCtx();
         if (state.remainingSec <= 0) state.remainingSec = BATON_CONFIG[state.currentBatonIdx].seconds;
-        state.running = true;
-        saveAndBroadcast();
+        state.running = true; saveAndBroadcast();
         timerInterval = setInterval(() => {
           state.remainingSec -= 1;
           if (state.remainingSec > 0 && state.remainingSec <= 3) playTickBeep();
           if (state.remainingSec <= 0) {
-            state.remainingSec = 0;
-            state.running = false;
-            clearInterval(timerInterval);
-            playTimeUpBell();
-            showToast('⏰ 時間到！請換下一棒！');
+            state.remainingSec = 0; state.running = false; clearInterval(timerInterval);
+            playTimeUpBell(); showToast('⏰ 時間到！請換下一棒！');
           }
           saveAndBroadcast();
         }, 1000);
@@ -717,16 +750,14 @@
 
     function resetCurrentBatonTimer() {
       if (auth.role !== 'host') return;
-      state.running = false;
-      clearInterval(timerInterval);
+      state.running = false; clearInterval(timerInterval);
       state.remainingSec = BATON_CONFIG[state.currentBatonIdx].seconds;
       saveAndBroadcast();
     }
 
     function nextBaton() {
       if (auth.role !== 'host') return;
-      state.running = false;
-      clearInterval(timerInterval);
+      state.running = false; clearInterval(timerInterval);
       if (state.currentBatonIdx < 4) {
         state.currentBatonIdx++;
         state.remainingSec = BATON_CONFIG[state.currentBatonIdx].seconds;
@@ -738,16 +769,12 @@
 
     function goNextRound() {
       if (auth.role !== 'host') return;
-      state.running = false;
-      clearInterval(timerInterval);
+      state.running = false; clearInterval(timerInterval);
       if (state.round >= 5) { openSummary(); return; }
       state.round++;
       state.drawerTeam = state.round % 2 === 1 ? 'A' : 'B';
-      state.currentTopic = null;
-      state.revealedToAll = false;
-      state.currentBatonIdx = 0;
-      state.remainingSec = 60;
-      state.buzzedBy = null;
+      state.currentTopic = null; state.revealedToAll = false;
+      state.currentBatonIdx = 0; state.remainingSec = 60; state.buzzedBy = null;
       showToast(`➡️ 進入第 ${state.round} 回合！棒次已自動循環輪換`);
       saveAndBroadcast();
     }
@@ -778,6 +805,7 @@
       const orderB = getRotatedOrder(state.baseOrderB, state.round);
 
       document.getElementById('host-switcher-bar').classList.toggle('hidden', auth.role !== 'host');
+      document.getElementById('tv-back-row').classList.toggle('hidden', !(isTv && auth.role !== 'host'));
       if (auth.role === 'host') {
         ['host', 'tv', 'teamA', 'teamB'].forEach(v => {
           const btn = document.getElementById(`sw-${v}`);
@@ -791,7 +819,6 @@
       document.getElementById('header-role-label').textContent =
         isHost ? '目前視角：👑 主持人' : isTv ? '目前視角：📺 大螢幕旁觀' : `目前視角：${view === 'teamB' ? '🐍 B隊' : '🦁 A隊'} 選手（第 ${auth.simulatedBaton} 棒）`;
 
-      // 模擬棒次切換列僅主持人可見
       document.getElementById('baton-sim-bar').classList.toggle('hidden', !(isPlayer && auth.role === 'host'));
       if (isPlayer && auth.role === 'host') {
         for (let i = 1; i <= 5; i++) {
@@ -964,6 +991,31 @@
       loadAuth();
       if (auth.unlocked) initApp();
       else document.getElementById('screen-auth').classList.remove('hidden');
+    });
+  </script>
+
+  <script type="module">
+    import { getRoomId, getRole, subscribeRoom, hostUpdateRoom, updateGameSlice } from "./firebase-sync.js";
+
+    window.MagicSync = { roomId: getRoomId(), role: getRole(), hostUpdateRoom, updateGameSlice };
+
+    let lastStageG8 = null;
+    let isFirstG8 = true;
+
+    subscribeRoom((roomState) => {
+      if (!roomState) return;
+      if (roomState.game8 && window.onGame8Sync) {
+        window.onGame8Sync(roomState.game8);
+      }
+
+      const nextStage = roomState.stage || "lobby";
+      const changed = !isFirstG8 && lastStageG8 !== null && nextStage !== lastStageG8;
+      lastStageG8 = nextStage;
+      isFirstG8 = false;
+
+      if (changed && nextStage === "lobby") {
+        window.location.href = "index.html";
+      }
     });
   </script>
 </body>
