@@ -510,9 +510,9 @@
     window.recallAllToLobby = function () {
       if (currentRole !== "host") return;
       if (window.MagicSync && window.MagicSync.hostUpdateRoom) {
-        window.MagicSync.hostUpdateRoom({ stage: "lobby" }).then(() => {
-          window.location.href = "index.html";
-        });
+        window.MagicSync.hostUpdateRoom({ stage: "lobby" })
+          .then(() => { window.location.href = "index.html"; })
+          .catch((err) => { console.error("[Game5 Sync] recallAllToLobby error:", err); window.location.href = "index.html"; });
       } else {
         window.location.href = "index.html";
       }
@@ -558,7 +558,14 @@
         if (raw) {
           const parsed = JSON.parse(raw);
           if (parsed && Array.isArray(parsed.questions) && parsed.questions.length === 10) {
-            state = { ...state, ...parsed };
+            state = {
+              ...state,
+              ...parsed,
+              streaks: parsed.streaks || {},
+              frozen: parsed.frozen || {},
+              playerScores: parsed.playerScores || {},
+              songlaRaw: parsed.songlaRaw || {}
+            };
           }
         }
       } catch (e) {}
@@ -569,9 +576,24 @@
       if (channel) { try { channel.postMessage(state); } catch (e) {} }
       if (window.MagicSync && window.MagicSync.hostUpdateRoom) {
         const { totalA, totalB } = computeTotals();
+        const compactSync = {
+          qIndex: Number(state.qIndex || 0),
+          phase: state.phase || "quiz",
+          scoreA: Number(state.scoreA || 0),
+          scoreB: Number(state.scoreB || 0),
+          buzzedBy: state.buzzedBy || null,
+          showAnswer: Boolean(state.showAnswer),
+          streaks: state.streaks || {},
+          frozen: state.frozen || {},
+          playerScores: state.playerScores || {},
+          songlaRaw: state.songlaRaw || {},
+          divisor: Number(state.divisor || 100)
+        };
         window.MagicSync.hostUpdateRoom({
-          game5: state,
+          game5: compactSync,
           scores: { A: totalA, B: totalB }
+        }).catch((err) => {
+          console.error("[Game5 Sync] hostUpdateRoom error:", err);
         });
       }
       render();
@@ -579,17 +601,27 @@
 
     window.onGame5Sync = function (remoteGame5) {
       if (!remoteGame5) return;
-      state = { ...state, ...remoteGame5 };
+      state = {
+        ...state,
+        ...remoteGame5,
+        questions: Array.isArray(remoteGame5.questions) && remoteGame5.questions.length === 10
+          ? remoteGame5.questions
+          : state.questions,
+        streaks: remoteGame5.streaks || {},
+        frozen: remoteGame5.frozen || {},
+        playerScores: remoteGame5.playerScores || {},
+        songlaRaw: remoteGame5.songlaRaw || {}
+      };
       try { localStorage.setItem(STATE_KEY, JSON.stringify(state)); } catch (e) {}
       render();
     };
 
     if (channel) {
-      channel.onmessage = (e) => { if (e.data) { state = { ...state, ...e.data }; render(); } };
+      channel.onmessage = (e) => { if (e.data && typeof window.onGame5Sync === "function") window.onGame5Sync(e.data); };
     }
     window.addEventListener("storage", (e) => {
       if (e.key === STATE_KEY && e.newValue) {
-        try { state = { ...state, ...JSON.parse(e.newValue) }; render(); } catch (err) {}
+        try { window.onGame5Sync(JSON.parse(e.newValue)); } catch (err) {}
       }
     });
 
