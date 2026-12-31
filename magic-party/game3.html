@@ -131,7 +131,7 @@
 
       <div id="player-clue-stage" class="hidden space-y-4">
         <div class="parchment-inset rounded-2xl p-4 min-h-[220px] flex flex-col items-center justify-center text-center">
-          <img id="clue-img" src="" alt="專屬線索圖" class="hidden max-h-[320px] max-w-full object-contain rounded-xl" onerror="showClueFallback()" onload="showClueImage()" />
+         <img id="clue-img" src="" alt="專屬線索圖" class="hidden max-h-[320px] max-w-full object-contain rounded-xl" onload="this.classList.remove('hidden'); document.getElementById('clue-fallback').classList.add('hidden');" onerror="this.classList.add('hidden'); document.getElementById('clue-fallback').classList.remove('hidden');" />
           <div id="clue-fallback" class="w-full py-10 px-4 border-2 border-dashed border-[#b8860b]/70 rounded-xl bg-[#f6ebd0]">
             找不到線索圖：<strong id="clue-fallback-path"></strong>
           </div>
