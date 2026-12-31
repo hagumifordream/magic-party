@@ -183,6 +183,14 @@ export function hostUpdateRoom(patch = {}, roomId = getRoomId()) {
   });
 }
 
+export function updateGameSlice(gameKey, data = {}, roomId = getRoomId()) {
+  if (!gameKey) return Promise.resolve();
+  return update(ref(db, `rooms/${roomId}/${gameKey}`), {
+    ...data,
+    updatedAt: Date.now()
+  });
+}
+
 export function updateScores(scores = { A: 0, B: 0 }, roomId = getRoomId()) {
   return hostUpdateRoom({
     scores: {
