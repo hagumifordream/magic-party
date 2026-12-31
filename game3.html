@@ -44,14 +44,17 @@
 
   <div id="screen-game" class="hidden max-w-5xl mx-auto px-3.5 sm:px-6 py-4 sm:py-6 space-y-4">
     <header class="parchment-panel rounded-3xl p-4 sm:p-5 space-y-3 text-center">
-      <h1 class="text-2xl sm:text-3xl font-black">🔐 第 3 關：同心解密</h1>
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <h1 class="text-2xl sm:text-3xl font-black mx-auto">🔐 第 3 關：同心解密</h1>
+        <a id="btn-back-lobby" href="index.html" class="hidden px-3.5 py-2 rounded-xl border border-[#b8860b] bg-[#faf3e0] text-xs font-bold">← 返回主控台</a>
+      </div>
       <div id="role-switcher-bar" class="hidden pt-3 border-t border-[#b8860b]/35 flex flex-wrap items-center justify-center gap-2">
         <div class="inline-flex rounded-xl border border-[#b8860b] bg-[#e9dcb8] p-1 gap-1">
           <button type="button" id="sw-btn-host" onclick="switchView('host')" class="px-3.5 py-1.5 rounded-lg text-xs font-black cursor-pointer">👑 主持人</button>
           <button type="button" id="sw-btn-tv" onclick="switchView('tv')" class="px-3.5 py-1.5 rounded-lg text-xs font-black cursor-pointer">📺 大螢幕</button>
           <button type="button" id="sw-btn-player" onclick="switchView('player')" class="px-3.5 py-1.5 rounded-lg text-xs font-black cursor-pointer">📱 玩家手機</button>
         </div>
-        <a href="index.html" class="px-3.5 py-2 rounded-xl border border-[#b8860b] bg-[#faf3e0] text-xs font-bold">← 返回主控台</a>
+        <button type="button" onclick="recallAllToLobby()" class="px-3.5 py-2 rounded-xl btn-bronze text-xs font-black cursor-pointer">📢 所有人回大廳</button>
         <button type="button" onclick="logoutGame3()" class="px-3.5 py-2 rounded-xl border border-[#9e2a2b]/45 bg-[#f8e5e5] text-[#9e2a2b] text-xs font-bold cursor-pointer">登出</button>
       </div>
     </header>
@@ -81,6 +84,7 @@
           <button type="button" onclick="startOrReshuffleRound()" class="px-4 py-2.5 rounded-xl btn-bronze text-xs sm:text-sm font-black cursor-pointer">🎲 開啟本回合／洗牌分配</button>
           <button type="button" id="btn-reveal-answer" onclick="revealAnswer()" class="px-4 py-2.5 rounded-xl border border-[#b8860b] bg-[#fbf5e4] text-xs sm:text-sm font-black cursor-pointer">👁 顯示答案</button>
           <button type="button" onclick="nextRound()" class="px-4 py-2.5 rounded-xl border border-[#b8860b] bg-[#eadcb8] text-xs sm:text-sm font-bold cursor-pointer">➡️ 下一回合</button>
+          <button type="button" onclick="recallAllToLobby()" class="px-4 py-2.5 rounded-xl btn-bronze text-xs sm:text-sm font-black cursor-pointer">📢 所有人回大廳</button>
           <button type="button" onclick="resetGame()" class="px-3 py-2.5 rounded-xl border border-[#9e2a2b]/50 bg-[#f8e5e5] text-[#9e2a2b] text-xs font-bold cursor-pointer">🔄 重置</button>
         </div>
       </div>
@@ -226,7 +230,10 @@
       try { localStorage.setItem(STATE_KEY, JSON.stringify(state)); } catch (e) {}
       if (syncChannel) { try { syncChannel.postMessage({ type: 'game3_state', payload: state }); } catch (e) {} }
       if (window.MagicSync && window.MagicSync.hostUpdateRoom) {
-        window.MagicSync.hostUpdateRoom({ game3: state });
+        window.MagicSync.hostUpdateRoom({
+          game3: state,
+          scores: { A: state.winsA, B: state.winsB }
+        });
       }
       render();
     }
@@ -301,6 +308,17 @@
     };
     window.switchView = function (v) { if (currentRole === 'host') { previewView = v; render(); } };
 
+    window.recallAllToLobby = function () {
+      if (currentRole !== 'host') return;
+      if (window.MagicSync && window.MagicSync.hostUpdateRoom) {
+        window.MagicSync.hostUpdateRoom({ stage: 'lobby' }).then(() => {
+          window.location.href = 'index.html';
+        });
+      } else {
+        window.location.href = 'index.html';
+      }
+    };
+
     window.startOrReshuffleRound = function () {
       if (currentRole !== 'host') return;
       generateAssignments();
@@ -351,12 +369,19 @@
     function render() {
       const r = ROUNDS[state.roundIndex] || ROUNDS[0];
       const view = currentRole === 'host' ? previewView : (currentRole || 'player');
-      const isHost = view === 'host', isPlayer = view === 'player';
+      const isHost = view === 'host', isPlayer = view === 'player', isTv = view === 'tv';
 
       document.getElementById('role-switcher-bar').classList.toggle('hidden', currentRole !== 'host');
       document.getElementById('host-panel').classList.toggle('hidden', !isHost);
       document.getElementById('status-card').classList.toggle('hidden', isPlayer);
       document.getElementById('player-panel').classList.toggle('hidden', !isPlayer);
+
+      // 只有 TV 隨時可回大廳；主持人隨時可回；玩家需遊戲結算（revealed）才能回
+      const backBtn = document.getElementById('btn-back-lobby');
+      if (backBtn) {
+        const canBack = isTv || currentRole === 'host' || (isPlayer && Boolean(state.revealed));
+        backBtn.classList.toggle('hidden', !canBack);
+      }
 
       document.getElementById('score-a').textContent = state.winsA;
       document.getElementById('score-b').textContent = state.winsB;
@@ -442,12 +467,22 @@
       claimBuzzer
     };
 
-    console.log("[Game3 Sync] 已連線", { roomId, role });
+    let lastStageG3 = null;
+    let isFirstG3 = true;
 
     subscribeRoom((roomState) => {
       if (!roomState) return;
       if (roomState.game3 && window.onGame3Sync) {
         window.onGame3Sync(roomState.game3);
+      }
+
+      const nextStage = roomState.stage || "lobby";
+      const changed = !isFirstG3 && lastStageG3 !== null && nextStage !== lastStageG3;
+      lastStageG3 = nextStage;
+      isFirstG3 = false;
+
+      if (changed && nextStage === "lobby") {
+        window.location.href = "index.html";
       }
     });
   </script>
