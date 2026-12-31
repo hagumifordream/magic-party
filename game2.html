@@ -336,10 +336,11 @@
     let currentRole = null;
     let previewView = null;
     let myProfile = { nickname: "神秘巫師", team: "A" };
-    let state = {
+    const DEFAULT_GAME2_STATE = {
       roundIndex: 0, scoreA: 0, scoreB: 0,
       showHint: false, showAnswer: false, buzzerLocked: false, buzzedBy: null, active: true
     };
+    let state = { ...DEFAULT_GAME2_STATE };
 
     window.handleImgLoad = function () {
       const img = document.getElementById("puzzleImg");
@@ -374,17 +375,37 @@
     function loadState() {
       try {
         const raw = localStorage.getItem(STATE_KEY);
-        if (raw) state = { ...state, ...JSON.parse(raw) };
+        if (raw) state = { ...DEFAULT_GAME2_STATE, ...JSON.parse(raw) };
       } catch (e) {}
+    }
+
+    function buildCompactGame2Sync() {
+      return {
+        roundIndex: Number(state.roundIndex || 0),
+        scoreA: Number(state.scoreA || 0),
+        scoreB: Number(state.scoreB || 0),
+        showHint: Boolean(state.showHint),
+        showAnswer: Boolean(state.showAnswer),
+        buzzerLocked: Boolean(state.buzzerLocked),
+        buzzedBy: state.buzzedBy || null,
+        active: Boolean(state.active)
+      };
     }
 
     function saveAndBroadcast() {
       try { localStorage.setItem(STATE_KEY, JSON.stringify(state)); } catch (e) {}
       if (channel) { try { channel.postMessage(state); } catch (e) {} }
+      const compactSync = buildCompactGame2Sync();
+      if (window.MagicSync && window.MagicSync.updateGameSlice) {
+        window.MagicSync.updateGameSlice("game2", compactSync).catch((err) => {
+          console.error("[Game2 Sync] updateGameSlice error:", err);
+        });
+      }
       if (window.MagicSync && window.MagicSync.hostUpdateRoom) {
         window.MagicSync.hostUpdateRoom({
-          game2: state,
-          scores: { A: Number(state.scoreA || 0), B: Number(state.scoreB || 0) }
+          scores: { A: compactSync.scoreA, B: compactSync.scoreB }
+        }).catch((err) => {
+          console.error("[Game2 Sync] scores update error:", err);
         });
       }
       render();
@@ -392,16 +413,18 @@
 
     window.onGame2Sync = function (remoteGame2) {
       if (!remoteGame2) return;
-      state = { ...state, ...remoteGame2 };
+      state = { ...DEFAULT_GAME2_STATE, ...remoteGame2 };
       try { localStorage.setItem(STATE_KEY, JSON.stringify(state)); } catch (e) {}
       render();
     };
 
     if (channel) {
-      channel.onmessage = (e) => { if (e.data) { state = { ...state, ...e.data }; render(); } };
+      channel.onmessage = (e) => { if (e.data) { window.onGame2Sync(e.data); } };
     }
     window.addEventListener("storage", (e) => {
-      if (e.key === STATE_KEY && e.newValue) { loadState(); render(); }
+      if (e.key === STATE_KEY && e.newValue) {
+        try { window.onGame2Sync(JSON.parse(e.newValue)); } catch (err) {}
+      }
     });
 
     function loadAuth() {
@@ -449,9 +472,9 @@
     window.recallAllToLobby = function () {
       if (currentRole !== "host") return;
       if (window.MagicSync && window.MagicSync.hostUpdateRoom) {
-        window.MagicSync.hostUpdateRoom({ stage: "lobby" }).then(() => {
-          window.location.href = "index.html";
-        });
+        window.MagicSync.hostUpdateRoom({ stage: "lobby" })
+          .then(() => { window.location.href = "index.html"; })
+          .catch((err) => { console.error("[Game2 Sync] recallAllToLobby error:", err); window.location.href = "index.html"; });
       } else {
         window.location.href = "index.html";
       }
@@ -472,7 +495,7 @@
     function judgeFail() { if (currentRole !== "host") return; state.buzzerLocked = false; state.buzzedBy = null; saveAndBroadcast(); }
     function simulateBuzz() { if (currentRole !== "host") return; state.buzzerLocked = true; state.buzzedBy = { nickname: "示範玩家", team: "A" }; saveAndBroadcast(); }
     function adjustScore(team, d) { if (currentRole !== "host") return; if (team === "A") state.scoreA = Math.max(0, state.scoreA + d); else state.scoreB = Math.max(0, state.scoreB + d); saveAndBroadcast(); }
-    function resetGame() { if (currentRole !== "host") return; state = { roundIndex: 0, scoreA: 0, scoreB: 0, showHint: false, showAnswer: false, buzzerLocked: false, buzzedBy: null, active: true }; saveAndBroadcast(); }
+    function resetGame() { if (currentRole !== "host") return; state = { ...DEFAULT_GAME2_STATE }; saveAndBroadcast(); }
     function pressBuzzer() {
       if (state.buzzerLocked || !state.active) return;
       state.buzzerLocked = true;
@@ -550,9 +573,9 @@
   </script>
 
   <script type="module">
-    import { getRoomId, getRole, subscribeRoom, hostUpdateRoom } from "./firebase-sync.js";
+    import { getRoomId, getRole, subscribeRoom, hostUpdateRoom, updateGameSlice } from "./firebase-sync.js";
 
-    window.MagicSync = { roomId: getRoomId(), role: getRole(), hostUpdateRoom };
+    window.MagicSync = { roomId: getRoomId(), role: getRole(), hostUpdateRoom, updateGameSlice };
 
     let lastStageG2 = null;
     let isFirstG2 = true;
