@@ -238,6 +238,7 @@
         <button type="button" onclick="resetCurrentBatonTimer()" class="px-4 py-2 rounded-xl border border-[#b8860b] bg-[#fbf5e4] text-xs sm:text-sm font-bold cursor-pointer">重置時間</button>
         <button type="button" onclick="goNextRound()" class="px-4 py-2 rounded-xl border border-[#7a1c1c]/50 bg-[#fbf5e4] text-[#7a1c1c] text-xs sm:text-sm font-bold cursor-pointer">下一回合 →</button>
         <button type="button" onclick="openSummary()" class="px-4 py-2 rounded-xl btn-bronze text-xs sm:text-sm font-bold cursor-pointer">🏆 結算總覽</button>
+        <button type="button" onclick="resetGame8()" class="px-4 py-2 rounded-xl border border-[#7a1c1c]/60 bg-[#f8e5e5] text-[#7a1c1c] text-xs sm:text-sm font-bold cursor-pointer">🔄 重置此關卡</button>
       </div>
     </section>
 
@@ -621,6 +622,7 @@
         localStorage.removeItem(MAIN_AUTH_KEY_V2);
         localStorage.removeItem(MAIN_AUTH_KEY_V1);
       } catch (e) {}
+      clearInterval(timerInterval);
       auth = { unlocked: false, role: null, previewView: 'host', simulatedBaton: 1 };
       document.getElementById('auth-password-input').value = '';
       document.getElementById('screen-game').classList.add('hidden');
@@ -645,6 +647,17 @@
         window.location.href = 'index.html';
       }
     };
+
+    function resetGame8() {
+      if (auth.role !== 'host') return;
+      clearInterval(timerInterval);
+      state = createInitialState();
+      auth.simulatedBaton = 1;
+      isPeeking = false;
+      saveAuth();
+      showToast('🔄 已重置第 8 關所有進度、題庫與比分！');
+      saveAndBroadcast();
+    }
 
     function setHostPreviewView(v) { if (auth.role !== 'host') return; auth.previewView = v; isPeeking = false; saveAuth(); renderAll(); }
     function setSimulatedBaton(n) { if (auth.role !== 'host') return; auth.simulatedBaton = n; isPeeking = false; saveAuth(); renderAll(); }
