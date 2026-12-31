@@ -512,8 +512,10 @@
     document.getElementById("nickInput").addEventListener("keydown", (e) => { if (e.key === "Enter") handleLogin(); });
 
     loadAll();
-    if (auth.unlocked) initApp();
-    else document.getElementById("loginGate").classList.remove("hidden");
+    document.getElementById("loginGate").classList.remove("hidden");
+    if (auth.unlocked && auth.authRole) {
+      initApp();
+    }
   </script>
 
   <script type="module">
@@ -567,6 +569,19 @@
       }
     }
 
+    function hasVerifiedSession() {
+      const urlRole = new URLSearchParams(window.location.search).get("role");
+      const targetRole = ["host", "tv", "player"].includes((urlRole || "").toLowerCase())
+        ? urlRole.toLowerCase()
+        : (window.auth?.authRole || null);
+
+      if (!window.auth?.unlocked || !window.auth?.authRole) return false;
+      if (urlRole && window.auth.authRole !== targetRole) return false;
+
+      const profile = loadProfile(targetRole, playerId, roomId);
+      return Boolean(profile || window.auth.authRole === "host");
+    }
+
     window.enterGameRoom = async function (page, stageName) {
       const currentRole = window.auth?.authRole || role;
       const targetStage = stageName || page.replace(/\.html.*$/i, "").split("/").pop();
@@ -604,6 +619,11 @@
     });
 
     function showLobbyUI(state) {
+      if (!hasVerifiedSession()) {
+        document.getElementById("mainApp")?.classList.add("hidden");
+        document.getElementById("loginGate")?.classList.remove("hidden");
+        return;
+      }
       const loginGate = document.getElementById("loginGate");
       const mainApp = document.getElementById("mainApp");
       if (loginGate) loginGate.classList.add("hidden");
