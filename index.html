@@ -313,9 +313,11 @@
       if (pw === "0113host") {
         auth = { unlocked: true, authRole: "host", previewView: "host", playerId: null, nickname: "主持人", team: null };
         saveAuth(); initApp();
+        window.onPasscodeSuccess?.("host");
       } else if (pw === "0113tv") {
         auth = { unlocked: true, authRole: "tv", previewView: "tv", playerId: null, nickname: "大螢幕", team: null };
         saveAuth(); initApp();
+        window.onPasscodeSuccess?.("tv");
       } else if (pw === "0113") {
         if (nickWrap.classList.contains("hidden")) {
           nickWrap.classList.remove("hidden"); nickInput.focus();
@@ -330,6 +332,7 @@
         }
         auth = { unlocked: true, authRole: "player", previewView: "player", playerId: rec.id, nickname: nick, team: rec.team };
         saveAuth(); initApp();
+        window.onPasscodeSuccess?.("player");
       } else {
         err.textContent = "通關密語不正確，請再試一次";
       }
@@ -509,7 +512,6 @@
   const roomId = getRoomId();
   const role = getRole();
 
-  // 先掛到 window，方便你在 Console 測試或之後給原本的 JS 呼叫
   window.MagicSync = {
     roomId,
     role,
@@ -518,12 +520,41 @@
     claimBuzzer
   };
 
-  console.log("[MagicSync] 已連線", { roomId, role });
+  // === 1. 當需要「顯示大廳」時要做的事 ===
+  // 請把你原本「隱藏登入框、顯示大廳」的程式碼放這裡
+  function showLobbyUI(state) {
+    // 範例：如果你有登入框與大廳容器，請改成你實際的 id
+    // document.getElementById("login-box")?.classList.add("hidden");
+    // document.getElementById("lobby-box")?.classList.remove("hidden");
+    console.log("[MagicSync] 進入大廳，目前身分：", role, "狀態：", state);
+  }
 
+  // === 2. 提供給你原本「通關密語驗證通過」時呼叫 ===
+  window.onPasscodeSuccess = async function (enteredRole = role) {
+    // 先切換自己這台的畫面
+    showLobbyUI({ stage: "lobby" });
+
+    // 把「已解鎖、進入大廳」的狀態同步到 Firebase（讓 TV 與其他裝置一起動）
+    await hostUpdateRoom({
+      unlocked: true,
+      stage: "lobby",
+      unlockedBy: enteredRole
+    });
+  };
+
+  // === 3. 所有裝置都在監聽房間狀態 ===
   subscribeRoom((state) => {
     console.log("[MagicSync] 房間狀態更新：", state);
-    // 之後在這裡把 state 接進你原本更新畫面 / 關卡 / 分數的函式
+    if (!state) return;
+
+    // 只要房間已經解鎖且在大廳，就讓 TV / 玩家畫面跟著同步顯示大廳
+    if (state.unlocked && state.stage === "lobby") {
+      showLobbyUI(state);
+    }
+
+    // 之後如果你在 Host 端切換關卡（例如 stage: "game9"），也可以在這裡加跳轉：
+    // if (state.stage === "game9") {
+    //   window.location.href = `game9.html?room=${roomId}&role=${role}`;
+    // }
   });
 </script>
-</body>
-</html>
