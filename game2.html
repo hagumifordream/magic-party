@@ -182,7 +182,7 @@
       <div id="nickWrap" class="hidden">
         <input type="text" id="nickInput" placeholder="輸入你的暱稱" autocomplete="off" maxlength="16" />
       </div>
-      <button class="btn btn-primary" style="width:100%;" onclick="handleLogin()">進入拆文解字</button>
+      <button type="button" class="btn btn-primary" style="width:100%;" onclick="handleLogin()">進入拆文解字</button>
       <p id="loginErr" style="color:var(--team-a); font-size:0.9rem; margin:8px 0 0;"></p>
       <div style="margin-top:12px;">
         <a href="index.html" style="font-size:0.85rem; color:var(--border-dark); text-decoration:none;">← 返回九宮格主控台</a>
@@ -194,11 +194,14 @@
         <h1>📜 第 2 關：拆文解字</h1>
         <div class="subtitle">The very last magic war — 全員搶答對決（共 10 回合）</div>
         <div id="roleSwitcher" class="role-switcher hidden">
-          <button onclick="switchPreviewView('host')" id="swHost">主持人視角</button>
-          <button onclick="switchPreviewView('tv')" id="swTv">大螢幕旁觀</button>
-          <button onclick="switchPreviewView('player')" id="swPlayer">玩家手機</button>
+          <button type="button" onclick="switchPreviewView('host')" id="swHost">主持人視角</button>
+          <button type="button" onclick="switchPreviewView('tv')" id="swTv">大螢幕旁觀</button>
+          <button type="button" onclick="switchPreviewView('player')" id="swPlayer">玩家手機</button>
+          <button type="button" class="btn btn-sm btn-primary" onclick="recallAllToLobby()">📢 所有人回大廳</button>
+          <button type="button" class="btn btn-sm btn-danger" onclick="logout()">登出</button>
+        </div>
+        <div id="tvBackWrap" class="role-switcher hidden">
           <a href="index.html" class="btn btn-sm" style="text-decoration:none;">← 返回主控台</a>
-          <button class="btn btn-sm btn-danger" onclick="logout()">登出</button>
         </div>
       </div>
 
@@ -232,28 +235,28 @@
           <div>
             <strong>回合與提示控制</strong>
             <div class="btn-row">
-              <button class="btn btn-primary" onclick="startOrNextRound()">➡️ 開啟本回合 / 下一題</button>
-              <button class="btn" onclick="toggleHint()" id="hintToggleBtn">💡 顯示字數提示</button>
-              <button class="btn" onclick="toggleReveal()" id="revealToggleBtn">👁 揭曉答案</button>
+              <button type="button" class="btn btn-primary" onclick="startOrNextRound()">➡️ 開啟本回合 / 下一題</button>
+              <button type="button" class="btn" onclick="toggleHint()" id="hintToggleBtn">💡 顯示字數提示</button>
+              <button type="button" class="btn" onclick="toggleReveal()" id="revealToggleBtn">👁 揭曉答案</button>
             </div>
           </div>
           <div>
             <strong>搶答判定</strong>
             <div class="btn-row">
-              <button class="btn btn-success" onclick="judgePass()" id="passBtn">✅ 通過（+1 分並揭曉）</button>
-              <button class="btn btn-danger" onclick="judgeFail()" id="failBtn">❌ 答錯（繼續搶答）</button>
-              <button class="btn" onclick="simulateBuzz()">🧪 模擬有人搶答</button>
+              <button type="button" class="btn btn-success" onclick="judgePass()" id="passBtn">✅ 通過（+1 分並揭曉）</button>
+              <button type="button" class="btn btn-danger" onclick="judgeFail()" id="failBtn">❌ 答錯（繼續搶答）</button>
+              <button type="button" class="btn" onclick="simulateBuzz()">🧪 模擬有人搶答</button>
             </div>
           </div>
           <div>
             <strong>分數微調與結算</strong>
             <div class="btn-row">
-              <button class="btn btn-sm" onclick="adjustScore('A', 1)">A +1</button>
-              <button class="btn btn-sm" onclick="adjustScore('A', -1)">A -1</button>
-              <button class="btn btn-sm" onclick="adjustScore('B', 1)">B +1</button>
-              <button class="btn btn-sm" onclick="adjustScore('B', -1)">B -1</button>
-              <button class="btn btn-sm" onclick="openSummary()">🏆 結算總覽</button>
-              <button class="btn btn-sm" onclick="resetGame()">🔄 重置關卡</button>
+              <button type="button" class="btn btn-sm" onclick="adjustScore('A', 1)">A +1</button>
+              <button type="button" class="btn btn-sm" onclick="adjustScore('A', -1)">A -1</button>
+              <button type="button" class="btn btn-sm" onclick="adjustScore('B', 1)">B +1</button>
+              <button type="button" class="btn btn-sm" onclick="adjustScore('B', -1)">B -1</button>
+              <button type="button" class="btn btn-sm" onclick="openSummary()">🏆 結算總覽</button>
+              <button type="button" class="btn btn-sm" onclick="resetGame()">🔄 重置關卡</button>
             </div>
           </div>
         </div>
@@ -287,7 +290,7 @@
         <div style="font-size:0.95rem; color:var(--text-muted); margin-bottom:4px;">
           你的身分：<strong id="playerIdentity">玩家</strong>
         </div>
-        <button id="buzzerBtn" class="buzzer-btn" onclick="pressBuzzer()">
+        <button type="button" id="buzzerBtn" class="buzzer-btn" onclick="pressBuzzer()">
           我有答案！
           <span class="sub" id="buzzerSub">點擊搶答</span>
         </button>
@@ -304,7 +307,7 @@
       </p>
       <div class="btn-row" style="justify-content:center; margin-top:16px;">
         <a href="index.html" class="btn btn-primary" style="text-decoration:none;">返回九宮格主控台</a>
-        <button class="btn" onclick="closeSummary()">關閉視窗</button>
+        <button type="button" class="btn" onclick="closeSummary()">關閉視窗</button>
       </div>
     </div>
   </div>
@@ -378,8 +381,21 @@
     function saveAndBroadcast() {
       try { localStorage.setItem(STATE_KEY, JSON.stringify(state)); } catch (e) {}
       if (channel) { try { channel.postMessage(state); } catch (e) {} }
+      if (window.MagicSync && window.MagicSync.hostUpdateRoom) {
+        window.MagicSync.hostUpdateRoom({
+          game2: state,
+          scores: { A: Number(state.scoreA || 0), B: Number(state.scoreB || 0) }
+        });
+      }
       render();
     }
+
+    window.onGame2Sync = function (remoteGame2) {
+      if (!remoteGame2) return;
+      state = { ...state, ...remoteGame2 };
+      try { localStorage.setItem(STATE_KEY, JSON.stringify(state)); } catch (e) {}
+      render();
+    };
 
     if (channel) {
       channel.onmessage = (e) => { if (e.data) { state = { ...state, ...e.data }; render(); } };
@@ -430,6 +446,17 @@
       document.getElementById("loginGate").classList.remove("hidden");
     }
 
+    window.recallAllToLobby = function () {
+      if (currentRole !== "host") return;
+      if (window.MagicSync && window.MagicSync.hostUpdateRoom) {
+        window.MagicSync.hostUpdateRoom({ stage: "lobby" }).then(() => {
+          window.location.href = "index.html";
+        });
+      } else {
+        window.location.href = "index.html";
+      }
+    };
+
     function switchPreviewView(v) { if (currentRole === "host") { previewView = v; render(); } }
     function selectRound(idx) { if (currentRole !== "host") return; state.roundIndex = idx; state.showHint = false; state.showAnswer = false; state.buzzerLocked = false; state.buzzedBy = null; state.active = true; saveAndBroadcast(); }
     function startOrNextRound() { if (currentRole !== "host") return; selectRound((state.roundIndex + 1) % PUZZLES.length); }
@@ -463,9 +490,10 @@
     function render() {
       const p = PUZZLES[state.roundIndex] || PUZZLES[0];
       const view = currentRole === "host" ? (previewView || "host") : (currentRole || "player");
-      const isHost = view === "host", isPlayer = view === "player";
+      const isHost = view === "host", isPlayer = view === "player", isTv = view === "tv";
 
       document.getElementById("roleSwitcher").classList.toggle("hidden", currentRole !== "host");
+      document.getElementById("tvBackWrap").classList.toggle("hidden", !(isTv && currentRole !== "host"));
       document.getElementById("hostPanel").classList.toggle("hidden", !isHost);
       document.getElementById("playerPanel").classList.toggle("hidden", !isPlayer);
 
@@ -497,7 +525,7 @@
         document.getElementById("hostAnswerText").textContent = p.answer;
         document.getElementById("hostCharCount").textContent = p.answer.length;
         document.getElementById("roundPills").innerHTML = PUZZLES.map((item, i) =>
-          `<button class="round-pill ${i === state.roundIndex ? "active" : ""}" onclick="selectRound(${i})">第 ${item.id} 題</button>`
+          `<button type="button" class="round-pill ${i === state.roundIndex ? "active" : ""}" onclick="selectRound(${i})">第 ${item.id} 題</button>`
         ).join("");
       }
 
@@ -519,6 +547,31 @@
     loadState();
     if (loadAuth()) initApp();
     else document.getElementById("loginGate").classList.remove("hidden");
+  </script>
+
+  <script type="module">
+    import { getRoomId, getRole, subscribeRoom, hostUpdateRoom } from "./firebase-sync.js";
+
+    window.MagicSync = { roomId: getRoomId(), role: getRole(), hostUpdateRoom };
+
+    let lastStageG2 = null;
+    let isFirstG2 = true;
+
+    subscribeRoom((roomState) => {
+      if (!roomState) return;
+      if (roomState.game2 && window.onGame2Sync) {
+        window.onGame2Sync(roomState.game2);
+      }
+
+      const nextStage = roomState.stage || "lobby";
+      const changed = !isFirstG2 && lastStageG2 !== null && nextStage !== lastStageG2;
+      lastStageG2 = nextStage;
+      isFirstG2 = false;
+
+      if (changed && nextStage === "lobby") {
+        window.location.href = "index.html";
+      }
+    });
   </script>
 </body>
 </html>
