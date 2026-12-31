@@ -226,13 +226,36 @@
       try { const raw = localStorage.getItem(STATE_KEY); if (raw) return { ...makeDefaultState(), ...JSON.parse(raw) }; } catch (e) {}
       return makeDefaultState();
     }
+
+    function buildCompactGame3Sync() {
+      return {
+        roundIndex: Number(state.roundIndex || 0),
+        roundStarted: Boolean(state.roundStarted),
+        winsA: Number(state.winsA || 0),
+        winsB: Number(state.winsB || 0),
+        subA: state.subA || null,
+        subB: state.subB || null,
+        revealed: Boolean(state.revealed),
+        roundWinner: state.roundWinner || null,
+        roundAwarded: Boolean(state.roundAwarded),
+        assignments: state.assignments && typeof state.assignments === 'object' ? state.assignments : { A: {}, B: {} }
+      };
+    }
+
     function saveAndBroadcast() {
       try { localStorage.setItem(STATE_KEY, JSON.stringify(state)); } catch (e) {}
       if (syncChannel) { try { syncChannel.postMessage({ type: 'game3_state', payload: state }); } catch (e) {} }
+      const compactSync = buildCompactGame3Sync();
+      if (window.MagicSync && window.MagicSync.updateGameSlice) {
+        window.MagicSync.updateGameSlice('game3', compactSync).catch((err) => {
+          console.error('[Game3 Sync] updateGameSlice error:', err);
+        });
+      }
       if (window.MagicSync && window.MagicSync.hostUpdateRoom) {
         window.MagicSync.hostUpdateRoom({
-          game3: state,
-          scores: { A: state.winsA, B: state.winsB }
+          scores: { A: compactSync.winsA, B: compactSync.winsB }
+        }).catch((err) => {
+          console.error('[Game3 Sync] scores update error:', err);
         });
       }
       render();
@@ -245,8 +268,12 @@
       render();
     };
 
-    if (syncChannel) syncChannel.addEventListener('message', e => { if (e.data && e.data.payload) { state = { ...makeDefaultState(), ...e.data.payload }; render(); } });
-    window.addEventListener('storage', e => { if (e.key === STATE_KEY && e.newValue) { state = loadState(); render(); } });
+    if (syncChannel) syncChannel.addEventListener('message', e => { if (e.data && e.data.payload) { window.onGame3Sync(e.data.payload); } });
+    window.addEventListener('storage', e => {
+      if (e.key === STATE_KEY && e.newValue) {
+        try { window.onGame3Sync(JSON.parse(e.newValue)); } catch (err) {}
+      }
+    });
 
     function loadAuth() {
       const forcedRole = getUrlRole();
@@ -311,9 +338,9 @@
     window.recallAllToLobby = function () {
       if (currentRole !== 'host') return;
       if (window.MagicSync && window.MagicSync.hostUpdateRoom) {
-        window.MagicSync.hostUpdateRoom({ stage: 'lobby' }).then(() => {
-          window.location.href = 'index.html';
-        });
+        window.MagicSync.hostUpdateRoom({ stage: 'lobby' })
+          .then(() => { window.location.href = 'index.html'; })
+          .catch((err) => { console.error('[Game3 Sync] recallAllToLobby error:', err); window.location.href = 'index.html'; });
       } else {
         window.location.href = 'index.html';
       }
@@ -376,7 +403,6 @@
       document.getElementById('status-card').classList.toggle('hidden', isPlayer);
       document.getElementById('player-panel').classList.toggle('hidden', !isPlayer);
 
-      // 只有 TV 隨時可回大廳；主持人隨時可回；玩家需遊戲結算（revealed）才能回
       const backBtn = document.getElementById('btn-back-lobby');
       if (backBtn) {
         const canBack = isTv || currentRole === 'host' || (isPlayer && Boolean(state.revealed));
@@ -454,6 +480,7 @@
       getRole,
       subscribeRoom,
       hostUpdateRoom,
+      updateGameSlice,
       claimBuzzer
     } from "./firebase-sync.js";
 
@@ -464,6 +491,7 @@
       roomId,
       role,
       hostUpdateRoom,
+      updateGameSlice,
       claimBuzzer
     };
 
