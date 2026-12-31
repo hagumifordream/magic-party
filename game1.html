@@ -308,16 +308,43 @@
       return { winA, winB };
     }
 
+    function buildCompactGame1Sync() {
+      return {
+        round: Number(state.round || 1),
+        roundResults: Array.isArray(state.roundResults) ? state.roundResults.slice(0, 5) : [null, null, null, null, null],
+        personDrawerName: state.personDrawerName || null,
+        actionDrawerName: state.actionDrawerName || null,
+        usedDrawersA: Array.isArray(state.usedDrawersA) ? state.usedDrawersA : [],
+        usedDrawersB: Array.isArray(state.usedDrawersB) ? state.usedDrawersB : [],
+        drawnPerson: state.drawnPerson || null,
+        drawnAction: state.drawnAction || null,
+        timerSeconds: Number(state.timerSeconds ?? 90),
+        timerPreset: Number(state.timerPreset ?? 90),
+        timerRunning: Boolean(state.timerRunning),
+        timerEnded: Boolean(state.timerEnded),
+        buzzerLocked: Boolean(state.buzzerLocked),
+        buzzedPlayer: state.buzzedPlayer || null,
+        finished: Boolean(state.finished)
+      };
+    }
+
     function saveState() {
       try { localStorage.setItem(STATE_KEY, JSON.stringify(state)); } catch (e) {}
       if (syncChannel) {
         try { syncChannel.postMessage({ type: 'game1_state', payload: state }); } catch (e) {}
       }
+      const compactSync = buildCompactGame1Sync();
+      const { winA, winB } = getWins();
+      if (window.MagicSync && window.MagicSync.updateGameSlice) {
+        window.MagicSync.updateGameSlice('game1', compactSync).catch((err) => {
+          console.error('[Game1 Sync] updateGameSlice error:', err);
+        });
+      }
       if (window.MagicSync && window.MagicSync.hostUpdateRoom) {
-        const { winA, winB } = getWins();
         window.MagicSync.hostUpdateRoom({
-          game1: state,
           scores: { A: winA, B: winB }
+        }).catch((err) => {
+          console.error('[Game1 Sync] scores update error:', err);
         });
       }
     }
@@ -739,9 +766,9 @@
     window.recallAllToLobby = function () {
       if (auth.authRole !== 'host') return;
       if (window.MagicSync && window.MagicSync.hostUpdateRoom) {
-        window.MagicSync.hostUpdateRoom({ stage: 'lobby' }).then(() => {
-          window.location.href = 'index.html';
-        });
+        window.MagicSync.hostUpdateRoom({ stage: 'lobby' })
+          .then(() => { window.location.href = 'index.html'; })
+          .catch((err) => { console.error('[Game1 Sync] recallAllToLobby error:', err); window.location.href = 'index.html'; });
       } else {
         window.location.href = 'index.html';
       }
@@ -969,9 +996,9 @@
   </script>
 
   <script type="module">
-    import { getRoomId, getRole, subscribeRoom, hostUpdateRoom } from "./firebase-sync.js";
+    import { getRoomId, getRole, subscribeRoom, hostUpdateRoom, updateGameSlice } from "./firebase-sync.js";
 
-    window.MagicSync = { roomId: getRoomId(), role: getRole(), hostUpdateRoom };
+    window.MagicSync = { roomId: getRoomId(), role: getRole(), hostUpdateRoom, updateGameSlice };
 
     let lastStageG1 = null;
     let isFirstG1 = true;
