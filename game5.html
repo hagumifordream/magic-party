@@ -1,0 +1,825 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>第5關：百萬大歌星 — The very last magic war</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@400;600;700;900&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-parchment: #f4ebd0;
+      --bg-parchment-dark: #e6d6aa;
+      --bg-card: #fbf5e6;
+      --border-gold: #b8860b;
+      --border-dark: #6b4e16;
+      --text-main: #2c1e16;
+      --text-muted: #6e5846;
+      --team-a: #9e2a2b;
+      --team-a-bg: #f8e5e5;
+      --team-b: #1d5b4c;
+      --team-b-bg: #e3f0ec;
+      --buzzer-red: #b91c1c;
+      --buzzer-red-dark: #7f1d1d;
+      --success-green: #2d6a4f;
+      --shadow-soft: 0 6px 20px rgba(44, 30, 22, 0.14);
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Noto Serif TC", "PMingLiU", Georgia, serif;
+      background: radial-gradient(circle at top, #fbf5e6 0%, var(--bg-parchment) 55%, var(--bg-parchment-dark) 100%);
+      color: var(--text-main);
+      min-height: 100vh;
+      line-height: 1.5;
+      overflow-x: hidden;
+    }
+
+    .container { max-width: 1080px; margin: 0 auto; padding: 16px; }
+
+    /* Login Gate */
+    .login-box {
+      max-width: 420px;
+      margin: 60px auto;
+      text-align: center;
+    }
+    .login-box input {
+      width: 100%;
+      padding: 12px;
+      font-size: 1.05rem;
+      font-family: inherit;
+      border: 2px solid var(--border-gold);
+      border-radius: 8px;
+      background: #fffdf7;
+      margin: 8px 0 12px;
+      text-align: center;
+    }
+
+    /* Header & Seamless Role Switcher */
+    .header {
+      text-align: center;
+      padding: 14px 16px;
+      border: 2px solid var(--border-gold);
+      background: var(--bg-card);
+      border-radius: 14px;
+      box-shadow: var(--shadow-soft);
+      margin-bottom: 16px;
+    }
+    .header h1 { margin: 0; font-size: 1.55rem; letter-spacing: 0.06em; }
+    .header .subtitle { font-size: 0.9rem; color: var(--text-muted); margin-top: 4px; }
+
+    .role-switcher {
+      display: flex; flex-wrap: wrap; justify-content: center; gap: 8px;
+      margin-top: 12px; padding-top: 10px; border-top: 1px dashed var(--border-gold);
+    }
+    .role-switcher button, .btn {
+      font-family: inherit; cursor: pointer; border-radius: 8px;
+      border: 1px solid var(--border-dark); padding: 8px 14px;
+      font-size: 0.92rem; font-weight: 600; background: #efe2be; color: var(--text-main);
+      transition: transform 0.1s, background 0.15s;
+    }
+    .role-switcher button:hover, .btn:hover { background: #e5d29c; }
+    .role-switcher button.active, .btn-primary {
+      background: var(--border-gold); color: #fff; border-color: var(--border-dark);
+    }
+    .btn-primary:hover { background: #9c7109; }
+    .btn-success { background: var(--success-green); color: #fff; border-color: #1b4332; }
+    .btn-success:hover { background: #21513c; }
+    .btn-danger { background: var(--team-a); color: #fff; border-color: #6b1a1b; }
+    .btn-danger:hover { background: #7f1f20; }
+    .btn-sm { padding: 5px 10px; font-size: 0.85rem; }
+
+    /* Scoreboard */
+    .scoreboard {
+      display: grid; grid-template-columns: 1fr auto 1fr; gap: 12px;
+      align-items: center; margin-bottom: 16px;
+    }
+    .team-score-card {
+      background: var(--bg-card); border: 2px solid var(--border-gold);
+      border-radius: 12px; padding: 12px; text-align: center; box-shadow: var(--shadow-soft);
+    }
+    .team-score-card.team-a { border-color: var(--team-a); background: var(--team-a-bg); }
+    .team-score-card.team-b { border-color: var(--team-b); background: var(--team-b-bg); }
+    .team-label { font-size: 1rem; font-weight: 700; }
+    .team-points { font-size: 2.2rem; font-weight: 800; line-height: 1.1; margin-top: 4px; }
+    .round-badge {
+      background: var(--text-main); color: #f4ebd0; padding: 10px 16px;
+      border-radius: 12px; text-align: center; font-weight: 700;
+      border: 2px solid var(--border-gold); min-width: 128px;
+    }
+    .round-badge .num { font-size: 1.25rem; display: block; color: #f6d365; }
+
+    /* Cards */
+    .card {
+      background: var(--bg-card); border: 2px solid var(--border-gold);
+      border-radius: 14px; padding: 18px; box-shadow: var(--shadow-soft); margin-bottom: 16px;
+    }
+    .card h2 {
+      margin: 0 0 12px; font-size: 1.2rem;
+      border-bottom: 1px solid #d9c591; padding-bottom: 6px;
+    }
+
+    /* Lyric Stage */
+    .lyric-stage {
+      text-align: center; padding: 24px 16px;
+      background: #fffdf7; border: 3px double var(--border-gold);
+      border-radius: 12px; margin: 10px auto 14px;
+    }
+    .round-pill-tag {
+      display: inline-block; padding: 4px 12px; border-radius: 999px;
+      background: #efe2be; border: 1px solid var(--border-gold);
+      font-size: 0.88rem; font-weight: 700; margin-bottom: 10px;
+    }
+    .lyric-text {
+      font-size: 1.65rem; font-weight: 800; line-height: 1.7;
+      color: var(--text-main); letter-spacing: 0.04em; margin: 8px 0;
+    }
+
+    /* Crimson Buzzer Alert Banner */
+    .buzz-alert {
+      padding: 16px; border-radius: 12px; text-align: center;
+      font-size: 1.4rem; font-weight: 800; margin-bottom: 14px;
+      border: 3px solid var(--buzzer-red); background: #fde8e8; color: #7f1d1d;
+      animation: pulseAlert 1.2s infinite;
+    }
+    @keyframes pulseAlert {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(185, 28, 28, 0.35); }
+      50% { box-shadow: 0 0 0 10px rgba(185, 28, 28, 0); }
+    }
+
+    /* Answer Reveal Banner */
+    .reveal-banner {
+      margin-top: 14px; padding: 16px 20px; border: 3px solid var(--border-gold);
+      border-radius: 12px; background: linear-gradient(135deg, #fff6d6 0%, #f1d98c 100%);
+      text-align: center;
+    }
+    .reveal-banner .song-title { font-size: 1.85rem; font-weight: 900; margin: 4px 0; }
+    .reveal-banner .song-meta { font-size: 1rem; color: #6b4e16; font-weight: 700; }
+
+    /* Big Red Player Buzzer */
+    .buzzer-btn {
+      width: 100%; max-width: 340px; height: 118px; margin: 12px auto 0;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      border-radius: 999px; border: 5px solid #4a0e0e;
+      background: radial-gradient(circle at 35% 30%, #ef4444 0%, var(--buzzer-red) 55%, var(--buzzer-red-dark) 100%);
+      color: #fff; font-family: inherit; font-size: 1.55rem; font-weight: 900;
+      cursor: pointer; box-shadow: 0 9px 0 #4a0e0e, 0 14px 24px rgba(0, 0, 0, 0.25);
+      user-select: none; transition: transform 0.08s, box-shadow 0.08s;
+    }
+    .buzzer-btn:active:not(:disabled) { transform: translateY(5px); box-shadow: 0 4px 0 #4a0e0e; }
+    .buzzer-btn:disabled {
+      background: #9ca3af; border-color: #4b5563; box-shadow: 0 5px 0 #4b5563;
+      cursor: not-allowed; opacity: 0.92;
+    }
+    .buzzer-btn.frozen {
+      background: linear-gradient(135deg, #60a5fa, #1e40af);
+      border-color: #1e3a8a; box-shadow: 0 5px 0 #1e3a8a;
+    }
+    .buzzer-btn .sub { font-size: 0.85rem; font-weight: 600; margin-top: 4px; opacity: 0.95; }
+
+    /* Host Controls */
+    .secret-answer {
+      background: #fff3cd; border: 1.5px solid var(--border-gold);
+      border-radius: 10px; padding: 12px; margin-bottom: 12px; font-size: 1.05rem;
+    }
+    .btn-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+    .sim-bar {
+      display: flex; flex-wrap: wrap; gap: 6px; justify-content: center;
+      margin-bottom: 10px; padding: 8px; background: #efe2be; border-radius: 8px; font-size: 0.85rem;
+    }
+
+    /* Round 3 Songla Portal Card */
+    .portal-box {
+      text-align: center; padding: 28px 20px;
+      border: 3px double var(--border-gold); border-radius: 16px;
+      background: linear-gradient(160deg, #fffdf7 0%, #f1dfb2 100%);
+    }
+    .portal-btn {
+      display: inline-block; margin: 14px 0 8px; padding: 14px 28px;
+      border-radius: 999px; background: linear-gradient(135deg, #b8860b, #7a5406);
+      color: #fff; text-decoration: none; font-size: 1.25rem; font-weight: 800;
+      border: 2px solid #4a3304; box-shadow: 0 6px 16px rgba(107, 78, 22, 0.35);
+      transition: transform 0.15s;
+    }
+    .portal-btn:hover { transform: translateY(-2px); }
+
+    /* Converter Table */
+    .table-wrap { overflow-x: auto; }
+    table.score-table {
+      width: 100%; border-collapse: collapse; margin-top: 10px; background: #fffdf7;
+      min-width: 480px;
+    }
+    table.score-table th, table.score-table td {
+      border: 1px solid #d9c591; padding: 8px; text-align: center; font-size: 0.92rem;
+    }
+    table.score-table th { background: #efe2be; }
+    table.score-table input[type="number"] {
+      width: 96px; padding: 5px; font-family: inherit; text-align: center;
+      border: 1px solid var(--border-gold); border-radius: 6px;
+    }
+
+    .frozen-badge {
+      display: inline-block; padding: 2px 8px; border-radius: 999px;
+      background: #dbeafe; color: #1e40af; font-size: 0.78rem; font-weight: 700;
+      margin: 0 2px;
+    }
+
+    /* Toast Notification */
+    .toast-container {
+      position: fixed; top: 14px; left: 50%; transform: translateX(-50%);
+      z-index: 999; display: flex; flex-direction: column; gap: 6px; pointer-events: none;
+    }
+    .toast {
+      background: var(--text-main); color: #f4ebd0; padding: 8px 16px;
+      border-radius: 999px; border: 1.5px solid var(--border-gold);
+      font-size: 0.9rem; font-weight: 700; box-shadow: 0 6px 16px rgba(0, 0, 0, 0.28);
+    }
+
+    .hidden { display: none !important; }
+    @media (max-width: 640px) {
+      .lyric-text { font-size: 1.3rem; }
+      .team-points { font-size: 1.75rem; }
+      .round-badge { min-width: 96px; padding: 8px 10px; }
+    }
+  </style>
+</head>
+<body>
+  <div id="toastBox" class="toast-container"></div>
+
+  <div class="container">
+    <!-- Login Gate (無密碼提示、無快速測試通道) -->
+    <div id="loginGate" class="card login-box hidden">
+      <h2>🎤 第 5 關：百萬大歌星</h2>
+      <p style="color:var(--text-muted); margin-top:0;">請輸入通關密語進入遊戲</p>
+      <input type="password" id="pwInput" placeholder="請輸入通關密語…" autocomplete="off" />
+      <div id="nickWrap" class="hidden">
+        <input type="text" id="nickInput" placeholder="輸入你的暱稱" autocomplete="off" maxlength="16" />
+      </div>
+      <button class="btn btn-primary" style="width:100%;" onclick="handleLogin()">進入百萬大歌星</button>
+      <p id="loginErr" style="color:var(--team-a); font-size:0.9rem; margin:8px 0 0;"></p>
+      <div style="margin-top:12px;">
+        <a href="index.html" style="font-size:0.85rem; color:var(--border-dark); text-decoration:none;">← 返回九宮格主控台</a>
+      </div>
+    </div>
+
+    <div id="mainApp" class="hidden">
+      <!-- Top Header & Perspective Switcher -->
+      <div class="header">
+        <h1>🎤 第 5 關：百萬大歌星</h1>
+        <div class="subtitle">The very last magic war — 2000s 經典 KTV 接唱＆歌詞猜歌</div>
+        <div id="roleSwitcher" class="role-switcher hidden">
+          <button onclick="switchView('host')" id="swHost">主持人視角</button>
+          <button onclick="switchView('tv')" id="swTv">大螢幕旁觀</button>
+          <button onclick="switchView('player')" id="swPlayer">玩家手機</button>
+          <a href="index.html" class="btn btn-sm" style="text-decoration:none;">← 返回主控台</a>
+          <button class="btn btn-sm btn-danger" onclick="logout()">登出</button>
+        </div>
+      </div>
+
+      <!-- Scoreboard -->
+      <div class="scoreboard">
+        <div class="team-score-card team-a">
+          <div class="team-label">赤獅隊（A 隊）</div>
+          <div class="team-points" id="scoreA">0</div>
+        </div>
+        <div class="round-badge">
+          關卡進度
+          <span class="num" id="roundBadgeText">R1 1/5</span>
+        </div>
+        <div class="team-score-card team-b">
+          <div class="team-label">銀蛇隊（B 隊）</div>
+          <div class="team-points" id="scoreB">0</div>
+        </div>
+      </div>
+
+      <!-- Buzzer Alert Banner -->
+      <div id="buzzAlert" class="buzz-alert hidden"></div>
+
+      <!-- Host Panel -->
+      <div id="hostPanel" class="card hidden">
+        <h2>🎙️ 主持人控場區</h2>
+
+        <!-- Rounds 1 & 2 Controls -->
+        <div id="hostQuizControls">
+          <div class="secret-answer">
+            <div style="font-size:0.9rem; color:var(--text-muted);" id="hostRoundMeta">Round 1 — 第 1 / 10 題</div>
+            <div style="margin-top:4px;">正確解答：<strong style="color:#8b0000; font-size:1.35rem;" id="hostAnswerText"></strong></div>
+          </div>
+          <div class="btn-row">
+            <button class="btn btn-success" onclick="judgePass()">✅ 答對（+1 分並揭曉）</button>
+            <button class="btn btn-danger" onclick="judgeFail()">❌ 答錯（開放其他人繼續搶）</button>
+            <button class="btn btn-primary" onclick="nextQuestion()">➡️ 下一題</button>
+            <button class="btn" onclick="jumpToRound3()">🌀 直接進入 Round 3 傳送門</button>
+            <button class="btn btn-sm" onclick="resetAll()">🔄 重新抽題重置</button>
+          </div>
+          <div class="btn-row" style="margin-top:10px;">
+            <span style="font-size:0.85rem; color:var(--text-muted); align-self:center;">測試搶答：</span>
+            <button class="btn btn-sm" onclick="simulateBuzz('A', 0)">模擬 A 隊搶答</button>
+            <button class="btn btn-sm" onclick="simulateBuzz('B', 0)">模擬 B 隊搶答</button>
+          </div>
+          <div id="frozenListWrap" style="margin-top:10px; font-size:0.88rem; color:var(--text-muted);"></div>
+        </div>
+
+        <!-- Round 3 External Score Converter -->
+        <div id="hostRound3Controls" class="hidden">
+          <p style="margin-top:0;">
+            請在下方填入大家在 <strong>Songla</strong> 網頁遊戲拿到的原始分數，系統會自動依比例換算並加總到 A / B 兩隊！
+          </p>
+          <div style="margin-bottom:8px; font-size:0.92rem;">
+            換算比例：原始分數 ÷
+            <input type="number" id="divisorInput" value="100" min="1" style="width:76px; padding:4px; text-align:center;" onchange="updateRound3Scores()" />
+            （四捨五入至小數點後 1 位）
+          </div>
+          <div class="table-wrap">
+            <table class="score-table">
+              <thead>
+                <tr><th>隊伍</th><th>玩家</th><th>Round 1+2 得分</th><th>Songla 原始分數</th><th>換算分數</th></tr>
+              </thead>
+              <tbody id="r3TableBody"></tbody>
+            </table>
+          </div>
+          <div style="margin-top:12px; text-align:center; font-size:1.1rem; font-weight:800;" id="r3WinnerSummary"></div>
+          <div class="btn-row" style="justify-content:center; margin-top:10px;">
+            <button class="btn btn-primary" onclick="backToQuiz()">← 返回 Round 1 / 2 題目</button>
+            <button class="btn btn-danger btn-sm" onclick="resetAll()">🔄 重新抽題重置</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Quiz Stage (Rounds 1 & 2) -->
+      <div id="quizStage" class="card">
+        <div class="lyric-stage">
+          <div class="round-pill-tag" id="stageRoundTag">Round 1：閱讀歌詞猜歌名</div>
+          <div class="lyric-text" id="stageLyricText"></div>
+        </div>
+
+        <div id="revealBanner" class="reveal-banner hidden">
+          <div style="font-size:0.9rem; color:#6b4e16; font-weight:700;">✨ 正確答案揭曉 ✨</div>
+          <div class="song-title" id="revTitle"></div>
+          <div class="song-meta" id="revMeta"></div>
+        </div>
+      </div>
+
+      <!-- Round 3 Portal Stage -->
+      <div id="portalStage" class="card portal-box hidden">
+        <h2 style="border:none; font-size:1.5rem; margin-bottom:4px;">🌀 Round 3：終極猜歌傳送門</h2>
+        <p style="font-size:1.05rem; margin:6px 0;">前兩回合結束！請點擊下方傳送門進入最終挑戰，<strong>請等待主持人開房間再加入喔！</strong></p>
+        <a href="https://songla.codegi.org/" target="_blank" rel="noopener" class="portal-btn">
+          前往 Songla 猜歌大廳 →
+        </a>
+        <div style="font-size:0.9rem; color:var(--text-muted); margin-top:6px;">
+          連結文字：<code>https://songla.codegi.org/</code>
+        </div>
+      </div>
+
+      <!-- Player Buzzer Area -->
+      <div id="playerPanel" class="card hidden" style="text-align:center;">
+        <div id="simBar" class="sim-bar hidden">
+          <span>預覽切換玩家：</span>
+          <button class="btn btn-sm" onclick="setPreviewPlayer('A', '小明')">A 隊 小明</button>
+          <button class="btn btn-sm" onclick="setPreviewPlayer('A', '阿華')">A 隊 阿華</button>
+          <button class="btn btn-sm" onclick="setPreviewPlayer('B', '小美')">B 隊 小美</button>
+          <button class="btn btn-sm" onclick="setPreviewPlayer('B', '佳穎')">B 隊 佳穎</button>
+        </div>
+        <div style="font-size:0.95rem; color:var(--text-muted);">
+          你的身分：<strong id="playerIdentity">赤獅隊（A 隊） 玩家</strong>
+          <span id="playerStreakTag" style="margin-left:8px;"></span>
+        </div>
+        <button id="buzzerBtn" class="buzzer-btn" onclick="playerPressBuzz()">
+          我有答案！
+          <span class="sub" id="buzzerSub">點擊搶答</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const POOL_R1 = [
+      { artist: "周杰倫", title: "晴天", year: 2003, lyric: "刮風這天 我試過握著妳手" },
+      { artist: "五月天", title: "溫柔", year: 2000, lyric: "然後發現你的改變 孤單的今後 如果冷 該怎麼度過?" },
+      { artist: "蔡依林", title: "說愛你", year: 2003, lyric: "我的世界 變得奇妙更難以言喻 還以為 是從天而降的夢境" },
+      { artist: "S.H.E", title: "戀人未滿", year: 2001, lyric: "為什麼你在意誰陪我逛街 為什麼你擔心誰對我放電" },
+      { artist: "梁靜茹", title: "愛情之所以為愛情", year: 2009, lyric: "買CD 把你的聲音丟在角落 看電影 到結局總是配角的錯" },
+      { artist: "孫燕姿", title: "克卜勒", year: 2014, lyric: "一閃一閃亮晶晶 好像你的身體 藏在眾多孤星之中還是找得到你" },
+      { artist: "王心凌", title: "愛你", year: 2004, lyric: "如果你 突然打了個噴嚏 那一定就是我在想你" },
+      { artist: "楊丞琳", title: "曖昧", year: 2005, lyric: "眼前的人是不是同一個真實的你" },
+      { artist: "陳奕迅", title: "十年", year: 2003, lyric: "直到和你做了多年朋友 才明白我的眼淚" },
+      { artist: "張棟樑", title: "當你孤單你會想起誰", year: 2004, lyric: "你的心情總在飛 什麼事都想去追 想抓住一點安慰" }
+    ];
+
+    const POOL_R2 = [
+      { artist: "梁靜茹", title: "可惜不是你", year: 2005, lyric: "可惜不是＿ 陪＿到最後" },
+      { artist: "蔡依林", title: "我知道你很難過", year: 1999, lyric: "＿知道＿很難過 感情的付出" },
+      { artist: "孫燕姿", title: "我懷念的", year: 2007, lyric: "＿懷念的是爭吵以後 還是想要愛＿的衝動" },
+      { artist: "張惠妹", title: "記得", year: 2001, lyric: "是誰先說永遠的愛＿" },
+      { artist: "林宥嘉", title: "說謊", year: 2009, lyric: "＿懂＿的 ＿對＿從來就不會假裝" },
+      { artist: "李聖傑", title: "痴心絕對", year: 2002, lyric: "好讓＿能多愛＿一點 暗戀的滋味＿不懂這種感覺" },
+      { artist: "郭靜", title: "我不想忘記你", year: 2007, lyric: "＿不想忘記＿ 就算可以 ＿也不想失去這記憶 至少＿們還有 ＿給的曾經" },
+      { artist: "飛輪海", title: "我超喜歡你", year: 2008, lyric: "＿超喜歡＿ 是＿放在＿心裡好久的秘密 ＿不敢告訴＿ 甚至沒有勇氣說服＿自己" },
+      { artist: "伍佰", title: "LAST DANCE", year: 1996, lyric: "＿給的愛 無助的等待 是否＿一個人走 想聽見＿的挽留" },
+      { artist: "潘瑋柏", title: "不得不愛", year: 2005, lyric: "天天都需要＿愛 ＿的心思由＿猜" }
+    ];
+
+    const DEFAULT_PLAYERS = [
+      { nickname: "小明", team: "A" }, { nickname: "阿華", team: "A" }, { nickname: "雅婷", team: "A" },
+      { nickname: "小美", team: "B" }, { nickname: "佳穎", team: "B" }, { nickname: "冠宇", team: "B" }
+    ];
+
+    const STATE_KEY = "magic_war_game5_state";
+    const AUTH_KEY_V2 = "magic_war_auth_v2";
+    const AUTH_KEY_V1 = "magic_war_auth";
+    const SHARED_KEY_V2 = "magic_war_shared_v2";
+    const INDEX_KEY_V1 = "magic_war_index_state";
+    const channel = typeof BroadcastChannel !== "undefined" ? new BroadcastChannel("magic_war_game5") : null;
+
+    let currentRole = null; // 'host' | 'tv' | 'player'
+    let previewView = "host";
+    let myProfile = { nickname: "神秘巫師", team: "A" };
+    let previewPlayer = { team: "A", nickname: "小明" };
+
+    function shuffle(arr) {
+      const a = [...arr];
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    function showToast(msg) {
+      const box = document.getElementById("toastBox");
+      const el = document.createElement("div");
+      el.className = "toast";
+      el.textContent = msg;
+      box.appendChild(el);
+      setTimeout(() => { el.remove(); }, 2200);
+    }
+
+    function getLobbyPlayers() {
+      try {
+        const raw = localStorage.getItem(SHARED_KEY_V2) || localStorage.getItem(INDEX_KEY_V1);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed.players)) return parsed.players;
+        }
+      } catch (e) {}
+      return [];
+    }
+
+    function getRoster() {
+      const list = getLobbyPlayers()
+        .filter(p => (p.team === "A" || p.team === "B") && (p.name || p.nickname))
+        .map(p => ({ nickname: p.nickname || p.name, team: p.team }));
+      return list.length > 0 ? list : DEFAULT_PLAYERS;
+    }
+
+    function findTeamFromLobby(nick) {
+      const found = getLobbyPlayers().find(p => (p.name || p.nickname) === nick);
+      return (found && (found.team === "A" || found.team === "B")) ? found.team : null;
+    }
+
+    function loadAuth() {
+      const saved = localStorage.getItem(AUTH_KEY_V2) || localStorage.getItem(AUTH_KEY_V1);
+      if (saved) {
+        try {
+          const parsed = JSON.parse(saved);
+          const role = parsed.authRole || parsed.role;
+          if (role) {
+            currentRole = role;
+            previewView = role;
+            if (parsed.nickname) myProfile.nickname = parsed.nickname;
+            const lobbyTeam = parsed.nickname ? findTeamFromLobby(parsed.nickname) : null;
+            if (lobbyTeam) myProfile.team = lobbyTeam;
+            else if (parsed.team) myProfile.team = parsed.team;
+            return true;
+          }
+        } catch (e) {}
+      }
+      return false;
+    }
+
+    function saveAuth() {
+      const v1 = { role: currentRole, nickname: myProfile.nickname, team: myProfile.team };
+      const v2 = { unlocked: true, authRole: currentRole, nickname: myProfile.nickname, team: myProfile.team };
+      try {
+        localStorage.setItem(AUTH_KEY_V1, JSON.stringify(v1));
+        localStorage.setItem(AUTH_KEY_V2, JSON.stringify(v2));
+      } catch (e) {}
+    }
+
+    function handleLogin() {
+      const pw = document.getElementById("pwInput").value.trim();
+      const nickEl = document.getElementById("nickInput");
+      const nickWrap = document.getElementById("nickWrap");
+      const err = document.getElementById("loginErr");
+
+      if (pw === "0113host") {
+        currentRole = "host"; previewView = "host"; saveAuth(); initApp();
+      } else if (pw === "0113tv") {
+        currentRole = "tv"; previewView = "tv"; saveAuth(); initApp();
+      } else if (pw === "0113") {
+        if (nickWrap.classList.contains("hidden")) {
+          nickWrap.classList.remove("hidden");
+          nickEl.focus();
+          err.textContent = "請填寫你的暱稱後再點一次進入";
+          return;
+        }
+        const nick = nickEl.value.trim() || "神秘巫師";
+        myProfile.nickname = nick;
+        myProfile.team = findTeamFromLobby(nick) || (Math.random() < 0.5 ? "A" : "B");
+        currentRole = "player"; previewView = "player"; saveAuth(); initApp();
+      } else {
+        err.textContent = "通關密語錯誤，請重新輸入";
+      }
+    }
+
+    function logout() {
+      try {
+        localStorage.removeItem(AUTH_KEY_V1);
+        localStorage.removeItem(AUTH_KEY_V2);
+      } catch (e) {}
+      currentRole = null; previewView = "host";
+      document.getElementById("pwInput").value = "";
+      document.getElementById("nickInput").value = "";
+      document.getElementById("nickWrap").classList.add("hidden");
+      document.getElementById("loginErr").textContent = "";
+      document.getElementById("mainApp").classList.add("hidden");
+      document.getElementById("loginGate").classList.remove("hidden");
+    }
+
+    function initApp() {
+      document.getElementById("loginGate").classList.add("hidden");
+      document.getElementById("mainApp").classList.remove("hidden");
+      loadState();
+      render();
+    }
+
+    function createInitialState() {
+      const q1 = shuffle(POOL_R1).slice(0, 5).map(q => ({ ...q, round: 1 }));
+      const q2 = shuffle(POOL_R2).slice(0, 5).map(q => ({ ...q, round: 2 }));
+      return {
+        questions: [...q1, ...q2],
+        qIndex: 0,
+        phase: "quiz",
+        scoreA: 0,
+        scoreB: 0,
+        buzzedBy: null,
+        showAnswer: false,
+        streaks: {},
+        frozen: {},
+        playerScores: {},
+        songlaRaw: {},
+        divisor: 100
+      };
+    }
+
+    let state = createInitialState();
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STATE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && Array.isArray(parsed.questions) && parsed.questions.length === 10) {
+            state = { ...state, ...parsed };
+          }
+        }
+      } catch (e) {}
+    }
+
+    function saveAndBroadcast() {
+      try { localStorage.setItem(STATE_KEY, JSON.stringify(state)); } catch (e) {}
+      if (channel) { try { channel.postMessage(state); } catch (e) {} }
+      render();
+    }
+
+    if (channel) {
+      channel.onmessage = (e) => {
+        if (e.data) { state = { ...state, ...e.data }; render(); }
+      };
+    }
+    window.addEventListener("storage", (e) => {
+      if (e.key === STATE_KEY && e.newValue) {
+        try { state = { ...state, ...JSON.parse(e.newValue) }; render(); } catch (err) {}
+      }
+    });
+
+    function switchView(v) { if (currentRole !== "host") return; previewView = v; render(); }
+    function setPreviewPlayer(team, nickname) { previewPlayer = { team, nickname }; render(); }
+
+    function simulateBuzz(team, idx) {
+      if (currentRole !== "host") return;
+      const list = getRoster().filter(p => p.team === team);
+      const p = list[idx % list.length];
+      if (!p) return;
+      if (state.frozen[p.nickname]) {
+        showToast(`❄️ ${p.nickname} 連續答對兩題，本題冷凍中無法搶答！`);
+        return;
+      }
+      if (state.buzzedBy || state.showAnswer) return;
+      state.buzzedBy = { nickname: p.nickname, team: p.team };
+      saveAndBroadcast();
+    }
+
+    function playerPressBuzz() {
+      const active = currentRole === "host" ? previewPlayer : myProfile;
+      if (state.frozen[active.nickname] || state.buzzedBy || state.showAnswer) return;
+      state.buzzedBy = { nickname: active.nickname, team: active.team };
+      saveAndBroadcast();
+    }
+
+    function judgePass() {
+      if (currentRole !== "host") return;
+      if (state.buzzedBy) {
+        const { nickname, team } = state.buzzedBy;
+        if (team === "A") state.scoreA += 1;
+        else state.scoreB += 1;
+        state.playerScores[nickname] = (state.playerScores[nickname] || 0) + 1;
+        state.streaks[nickname] = (state.streaks[nickname] || 0) + 1;
+        showToast(`✅ ${nickname} 答對！+1 分（連對 ${state.streaks[nickname]} 題）`);
+      }
+      state.showAnswer = true;
+      saveAndBroadcast();
+    }
+
+    function judgeFail() {
+      if (currentRole !== "host") return;
+      if (state.buzzedBy) {
+        showToast(`❌ ${state.buzzedBy.nickname} 答錯，開放其他人繼續搶答！`);
+      }
+      state.buzzedBy = null;
+      saveAndBroadcast();
+    }
+
+    function nextQuestion() {
+      if (currentRole !== "host") return;
+      if (state.qIndex >= state.questions.length - 1) {
+        state.phase = "round3"; state.buzzedBy = null; state.showAnswer = false;
+        showToast("🌀 進入 Round 3：Songla 終極猜歌傳送門！");
+        saveAndBroadcast(); return;
+      }
+      const nextFrozen = {};
+      Object.keys(state.streaks).forEach(nick => {
+        if (state.streaks[nick] >= 2) {
+          nextFrozen[nick] = true;
+          state.streaks[nick] = 0;
+        }
+      });
+      state.frozen = nextFrozen;
+      state.qIndex += 1; state.buzzedBy = null; state.showAnswer = false;
+      saveAndBroadcast();
+    }
+
+    function jumpToRound3() { if (currentRole !== "host") return; state.phase = "round3"; state.buzzedBy = null; saveAndBroadcast(); }
+    function backToQuiz() { if (currentRole !== "host") return; state.phase = "quiz"; saveAndBroadcast(); }
+
+    function updateRound3Scores() {
+      if (currentRole !== "host") return;
+      const divEl = document.getElementById("divisorInput");
+      state.divisor = Math.max(1, Number(divEl.value) || 100);
+      getRoster().forEach(p => {
+        const inp = document.getElementById("raw_" + p.nickname);
+        if (inp) state.songlaRaw[p.nickname] = Number(inp.value) || 0;
+      });
+      saveAndBroadcast();
+    }
+
+    function resetAll() {
+      if (currentRole !== "host") return;
+      state = createInitialState();
+      showToast("🔄 已重新抽題並重置第 5 關所有分數！");
+      saveAndBroadcast();
+    }
+
+    function render() {
+      const effectiveView = currentRole === "host" ? previewView : (currentRole || "player");
+      const isHost = effectiveView === "host";
+      const isPlayer = effectiveView === "player";
+      const isR3 = state.phase === "round3";
+      const q = state.questions[state.qIndex] || state.questions[0];
+
+      document.getElementById("roleSwitcher").classList.toggle("hidden", currentRole !== "host");
+      if (currentRole === "host") {
+        document.getElementById("swHost").classList.toggle("active", effectiveView === "host");
+        document.getElementById("swTv").classList.toggle("active", effectiveView === "tv");
+        document.getElementById("swPlayer").classList.toggle("active", effectiveView === "player");
+      }
+
+      document.getElementById("hostPanel").classList.toggle("hidden", !isHost);
+      document.getElementById("hostQuizControls").classList.toggle("hidden", isR3);
+      document.getElementById("hostRound3Controls").classList.toggle("hidden", !isR3);
+
+      document.getElementById("quizStage").classList.toggle("hidden", isR3);
+      document.getElementById("portalStage").classList.toggle("hidden", !isR3);
+      document.getElementById("playerPanel").classList.toggle("hidden", !isPlayer || isR3);
+
+      const roster = getRoster();
+      let convA = 0, convB = 0;
+      roster.forEach(p => {
+        const c = Math.round(((state.songlaRaw[p.nickname] || 0) / state.divisor) * 10) / 10;
+        if (p.team === "A") convA += c;
+        else convB += c;
+      });
+      const totalA = Math.round((state.scoreA + convA) * 10) / 10;
+      const totalB = Math.round((state.scoreB + convB) * 10) / 10;
+
+      document.getElementById("scoreA").textContent = isR3 ? totalA : state.scoreA;
+      document.getElementById("scoreB").textContent = isR3 ? totalB : state.scoreB;
+
+      if (isR3) {
+        document.getElementById("roundBadgeText").textContent = "Round 3";
+      } else {
+        const rNum = q.round;
+        const rIdx = rNum === 1 ? state.qIndex + 1 : state.qIndex - 4;
+        document.getElementById("roundBadgeText").textContent = `R${rNum} ${rIdx}/5`;
+      }
+
+      const alertEl = document.getElementById("buzzAlert");
+      if (!isR3 && state.buzzedBy) {
+        const tLabel = state.buzzedBy.team === "A" ? "赤獅隊（A 隊）" : "銀蛇隊（B 隊）";
+        alertEl.textContent = `🚨【${tLabel} ${state.buzzedBy.nickname}】搶到答題權！`;
+        alertEl.classList.remove("hidden");
+      } else {
+        alertEl.classList.add("hidden");
+      }
+
+      if (!isR3) {
+        document.getElementById("stageRoundTag").textContent =
+          q.round === 1 ? "Round 1：閱讀歌詞猜歌名" : "Round 2：無「你我他」進階閱讀題";
+        document.getElementById("stageLyricText").textContent = q.lyric;
+        document.getElementById("hostRoundMeta").textContent = `Round ${q.round} — 第 ${state.qIndex + 1} / 10 題`;
+        document.getElementById("hostAnswerText").textContent = `${q.artist}〈${q.title}》（${q.year}）`;
+
+        const revBanner = document.getElementById("revealBanner");
+        revBanner.classList.toggle("hidden", !state.showAnswer);
+        document.getElementById("revTitle").textContent = `〈${q.title}〉`;
+        document.getElementById("revMeta").textContent = `${q.artist}（${q.year}）`;
+
+        const fList = Object.keys(state.frozen).filter(k => state.frozen[k]);
+        document.getElementById("frozenListWrap").innerHTML = fList.length
+          ? `❄️ 本題冷凍中（連勝兩題休息一題）：` + fList.map(n => `<span class="frozen-badge">${n}</span>`).join(" ")
+          : "❄️ 本題無人被冷凍";
+      }
+
+      if (isR3 && isHost) {
+        document.getElementById("divisorInput").value = state.divisor;
+        const tbody = document.getElementById("r3TableBody");
+        tbody.innerHTML = roster.map(p => {
+          const base = state.playerScores[p.nickname] || 0;
+          const raw = state.songlaRaw[p.nickname] || 0;
+          const conv = Math.round((raw / state.divisor) * 10) / 10;
+          return `<tr>
+            <td style="font-weight:700; color:${p.team === 'A' ? 'var(--team-a)' : 'var(--team-b)'}">${p.team} 隊</td>
+            <td>${p.nickname}</td>
+            <td>${base}</td>
+            <td><input type="number" id="raw_${p.nickname}" value="${raw}" onchange="updateRound3Scores()" /></td>
+            <td><strong>${conv}</strong></td>
+          </tr>`;
+        }).join("");
+        const sumEl = document.getElementById("r3WinnerSummary");
+        sumEl.textContent = totalA > totalB
+          ? `🏆 赤獅隊（A 隊）總分 ${totalA} ＞ 銀蛇隊 ${totalB}，佔領第 5 格！`
+          : totalB > totalA
+            ? `🏆 銀蛇隊（B 隊）總分 ${totalB} ＞ 赤獅隊 ${totalA}，佔領第 5 格！`
+            : `🤝 雙方平手（${totalA} vs ${totalB}），共同佔領第 5 格！`;
+      }
+
+      if (isPlayer && !isR3) {
+        document.getElementById("simBar").classList.toggle("hidden", currentRole !== "host");
+        const active = currentRole === "host" ? previewPlayer : myProfile;
+        const tLabel = active.team === "A" ? "赤獅隊（A 隊）" : "銀蛇隊（B 隊）";
+        document.getElementById("playerIdentity").textContent = `${tLabel} ${active.nickname}`;
+        const streak = state.streaks[active.nickname] || 0;
+        const isFrozen = Boolean(state.frozen[active.nickname]);
+        document.getElementById("playerStreakTag").innerHTML = isFrozen
+          ? `<span class="frozen-badge">❄️ 連勝兩題・本題冷凍</span>`
+          : streak > 0 ? `<span class="frozen-badge">🔥 已連對 ${streak} 題</span>` : "";
+
+        const btn = document.getElementById("buzzerBtn");
+        const sub = document.getElementById("buzzerSub");
+        btn.classList.toggle("frozen", isFrozen);
+        if (isFrozen) {
+          btn.disabled = true; sub.textContent = "連對兩題，本題休息一下";
+        } else if (state.showAnswer) {
+          btn.disabled = true; sub.textContent = "本題已揭曉答案";
+        } else if (state.buzzedBy) {
+          btn.disabled = true; sub.textContent = "已有人搶答，等待判定";
+        } else {
+          btn.disabled = false; sub.textContent = "點擊搶答";
+        }
+      }
+    }
+
+    document.getElementById("pwInput").addEventListener("keydown", (e) => { if (e.key === "Enter") handleLogin(); });
+    document.getElementById("nickInput").addEventListener("keydown", (e) => { if (e.key === "Enter") handleLogin(); });
+
+    if (loadAuth()) {
+      initApp();
+    } else {
+      document.getElementById("loginGate").classList.remove("hidden");
+    }
+  </script>
+</body>
+</html>
