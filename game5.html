@@ -601,28 +601,34 @@
     function saveAndBroadcast() {
       try { localStorage.setItem(STATE_KEY, JSON.stringify(state)); } catch (e) {}
       if (channel) { try { channel.postMessage(state); } catch (e) {} }
+
+      const { totalA, totalB } = computeTotals();
+      const compactSync = {
+        r1Indices: state.r1Indices || [],
+        r2Indices: state.r2Indices || [],
+        qIndex: Number(state.qIndex || 0),
+        phase: state.phase || "quiz",
+        scoreA: Number(state.scoreA || 0),
+        scoreB: Number(state.scoreB || 0),
+        buzzedBy: state.buzzedBy || null,
+        showAnswer: Boolean(state.showAnswer),
+        streaks: state.streaks || {},
+        frozen: state.frozen || {},
+        playerScores: state.playerScores || {},
+        songlaRaw: state.songlaRaw || {},
+        divisor: Number(state.divisor || 100)
+      };
+
+      if (window.MagicSync && window.MagicSync.updateGameSlice) {
+        window.MagicSync.updateGameSlice("game5", compactSync).catch((err) => {
+          console.error("[Game5 Sync] updateGameSlice error:", err);
+        });
+      }
       if (window.MagicSync && window.MagicSync.hostUpdateRoom) {
-        const { totalA, totalB } = computeTotals();
-        const compactSync = {
-          r1Indices: state.r1Indices || [],
-          r2Indices: state.r2Indices || [],
-          qIndex: Number(state.qIndex || 0),
-          phase: state.phase || "quiz",
-          scoreA: Number(state.scoreA || 0),
-          scoreB: Number(state.scoreB || 0),
-          buzzedBy: state.buzzedBy || null,
-          showAnswer: Boolean(state.showAnswer),
-          streaks: state.streaks || {},
-          frozen: state.frozen || {},
-          playerScores: state.playerScores || {},
-          songlaRaw: state.songlaRaw || {},
-          divisor: Number(state.divisor || 100)
-        };
         window.MagicSync.hostUpdateRoom({
-          game5: compactSync,
           scores: { A: totalA, B: totalB }
         }).catch((err) => {
-          console.error("[Game5 Sync] hostUpdateRoom error:", err);
+          console.error("[Game5 Sync] scores update error:", err);
         });
       }
       render();
@@ -856,9 +862,9 @@
   </script>
 
   <script type="module">
-    import { getRoomId, getRole, subscribeRoom, hostUpdateRoom } from "./firebase-sync.js";
+    import { getRoomId, getRole, subscribeRoom, hostUpdateRoom, updateGameSlice } from "./firebase-sync.js";
 
-    window.MagicSync = { roomId: getRoomId(), role: getRole(), hostUpdateRoom };
+    window.MagicSync = { roomId: getRoomId(), role: getRole(), hostUpdateRoom, updateGameSlice };
 
     let lastStageG5 = null;
     let isFirstG5 = true;
